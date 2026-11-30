@@ -17,19 +17,31 @@
 import type {Hook} from '@oclif/core';
 
 import {ux} from '@oclif/core/ux';
-import {Messages} from '@salesforce/core';
+import {env} from '@salesforce/kit';
+import {createHash} from 'node:crypto';
 import {mkdir, writeFile} from 'node:fs/promises';
 import {dirname, join} from 'node:path';
 
 import {PLUGIN_NAME} from '../../shared/plugin-name.js';
 
-Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
-const messages = Messages.loadMessages(PLUGIN_NAME, 'beta.notice');
+/** Set to a truthy value to skip the notice, e.g. in CI images with a fresh cache dir every run. */
+export const DISABLE_ENV_VAR = 'SF_COMPUTE_DISABLE_BETA_NOTICE';
 
-const MARKER_FILE = 'beta-notice-shown';
+/**
+ * The cache dir is shared by every sf plugin, so the marker name is namespaced to this
+ * plugin and keyed to the notice text: if the approved wording changes, the name changes
+ * and users see the new version once.
+ */
+const markerName = (notice: string): string =>
+  `plugin-compute-beta-notice-${createHash('sha256').update(notice).digest('hex').slice(0, 12)}`;
 
-// Plugin hooks run for every sf command, so only act on this plugin's topic.
-const isComputeCommand = (id: string): boolean => id === 'compute' || id.startsWith('compute:');
+/**
+ * Whether a person is likely to see stderr. Under --json, or when stderr is not a
+ * terminal, the notice is still printed but is not recorded as shown, so an IDE
+ * extension or script running first doesn't use up the notice for the next interactive run.
+ */
+const canBeSeen = (argv: string[]): boolean =>
+  process.stderr.isTTY && !argv.includes('--json') && !process.argv.includes('--json');
 
 /**
  * Tries to claim the one-time notice. Returns false only when the marker already
@@ -56,12 +68,21 @@ async function claimNotice(markerPath: string): Promise<boolean> {
  * Shows the approved Beta services notice the first time a compute command runs.
  * Warns on stderr (as the Heroku CLI's terms-of-service hook does) so JSON and piped stdout stay clean, never prompts, and never
  * fails the command, so it is safe in non-interactive and CI use.
+ *
+ * oclif runs every plugin's prerun hook for every sf command, so the cheap checks come
+ * first and the message bundle is only loaded for compute commands.
  */
 const hook: Hook<'prerun'> = async function (options) {
-  if (!isComputeCommand(options.Command.id)) return;
+  // Matching the owning plugin (not the id prefix) also covers aliases and flexible-taxonomy permutations.
+  if (options.Command.plugin?.name !== PLUGIN_NAME) return;
+  if (env.getBoolean(DISABLE_ENV_VAR, false)) return;
 
-  if (await claimNotice(join(options.config.cacheDir, MARKER_FILE))) {
-    ux.warn(messages.getMessage('notice'));
+  const {Messages} = await import('@salesforce/core');
+  Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
+  const notice = Messages.loadMessages(PLUGIN_NAME, 'beta.notice').getMessage('notice');
+
+  if (!canBeSeen(options.argv) || (await claimNotice(join(options.config.cacheDir, markerName(notice))))) {
+    ux.warn(notice);
   }
 };
 

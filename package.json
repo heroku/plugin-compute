@@ -69,7 +69,7 @@
     ],
     "topics": {
       "compute": {
-        "description": "Manage Salesforce Compute apps."
+        "description": "Manage Salesforce Compute apps. (Beta)"
       },
       "compute:get": {
         "description": "Retrieve read-only data about a compute app."
@@ -84,8 +84,7 @@
         "description": "Unset a compute app's config vars."
       }
     },
-    "flexibleTaxonomy": true,
-    "state": "beta"
+    "flexibleTaxonomy": true
   },
   "repository": {
     "type": "git",

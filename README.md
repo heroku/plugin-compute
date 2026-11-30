@@ -32,6 +32,10 @@ We always recommend using the latest version of these commands bundled with the 
 sf plugins install @heroku/plugin-compute@x.y.z
 ```
 
+## Beta notice
+
+Elastic Compute is a beta service. The first time you run an `sf compute` command in an interactive terminal, the plugin prints the Beta services notice once. To skip it (for example in CI images that start with an empty cache), set `SF_COMPUTE_DISABLE_BETA_NOTICE=true`.
+
 ## Issues
 
 Please report any issues at https://github.com/forcedotcom/cli/issues

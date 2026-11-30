@@ -57,6 +57,9 @@
   ],
   "license": "Apache-2.0",
   "oclif": {
+    "hooks": {
+      "prerun": "./dist/hooks/prerun/beta-notice"
+    },
     "commands": "./dist/commands",
     "bin": "sf",
     "topicSeparator": " ",
@@ -81,7 +84,8 @@
         "description": "Unset a compute app's config vars."
       }
     },
-    "flexibleTaxonomy": true
+    "flexibleTaxonomy": true,
+    "state": "beta"
   },
   "repository": {
     "type": "git",

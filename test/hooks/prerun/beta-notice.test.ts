@@ -16,6 +16,7 @@
 
 import type {Command, Config} from '@oclif/core';
 
+import {ux} from '@oclif/core/ux';
 import {
   mkdtempSync,
   readFileSync,
@@ -37,7 +38,7 @@ describe('compute beta notice prerun hook', () => {
   const run = async (commandId: string) => {
     const hookContext: Record<string, never> = {};
     const command: Pick<Command.Class, 'id'> = {id: commandId};
-    const config: Pick<Config, 'dataDir'> = {dataDir};
+    const config: Pick<Config, 'cacheDir'> = {cacheDir: dataDir};
 
     await hook.call(hookContext as never, {
       Command: command as Command.Class,
@@ -51,9 +52,8 @@ describe('compute beta notice prerun hook', () => {
     root = mkdtempSync(join(tmpdir(), 'compute-beta-notice-'));
     dataDir = root;
     stderr = [];
-    vi.spyOn(process.stderr, 'write').mockImplementation((chunk: string | Uint8Array) => {
-      stderr.push(String(chunk));
-      return true;
+    vi.spyOn(ux, 'warn').mockImplementation(input => {
+      stderr.push(String(input));
     });
   });
 
@@ -62,7 +62,7 @@ describe('compute beta notice prerun hook', () => {
     rmSync(root, {force: true, recursive: true});
   });
 
-  it('prints the approved Beta notice to stderr on the first compute command', async () => {
+  it('warns with the approved Beta notice on the first compute command', async () => {
     await run('compute:list');
 
     const output = stderr.join('');

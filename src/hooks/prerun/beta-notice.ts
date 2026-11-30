@@ -16,6 +16,7 @@
 
 import type {Hook} from '@oclif/core';
 
+import {ux} from '@oclif/core/ux';
 import {Messages} from '@salesforce/core';
 import {mkdir, writeFile} from 'node:fs/promises';
 import {dirname, join} from 'node:path';
@@ -53,14 +54,14 @@ async function claimNotice(markerPath: string): Promise<boolean> {
 
 /**
  * Shows the approved Beta services notice the first time a compute command runs.
- * Writes to stderr so JSON and piped stdout stay clean, never prompts, and never
+ * Warns on stderr (as the Heroku CLI's terms-of-service hook does) so JSON and piped stdout stay clean, never prompts, and never
  * fails the command, so it is safe in non-interactive and CI use.
  */
 const hook: Hook<'prerun'> = async function (options) {
   if (!isComputeCommand(options.Command.id)) return;
 
-  if (await claimNotice(join(options.config.dataDir, MARKER_FILE))) {
-    process.stderr.write(`${messages.getMessage('notice')}\n`);
+  if (await claimNotice(join(options.config.cacheDir, MARKER_FILE))) {
+    ux.warn(messages.getMessage('notice'));
   }
 };
 

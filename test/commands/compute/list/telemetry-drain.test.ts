@@ -258,7 +258,7 @@ describe('compute list telemetry-drain', () => {
 
     await expect(
       TelemetryDrainList.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username]),
-    ).rejects.toThrow("doesn't have a Heroku app identifier yet");
+    ).rejects.toThrow("doesn't have an Elastic Compute app identifier yet");
 
     expect(findDrainsCall(requestStub)).toBeUndefined();
   });
@@ -276,6 +276,6 @@ describe('compute list telemetry-drain', () => {
 
     await expect(
       TelemetryDrainList.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username]),
-    ).rejects.toThrow('The Salesforce Heroku API proxy rejected the request: bad proxy_url');
+    ).rejects.toThrow('The Salesforce Elastic Compute API proxy rejected the request: bad proxy_url');
   });
 });

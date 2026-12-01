@@ -269,7 +269,7 @@ describe('compute display telemetry-drain', () => {
     requestStub.mockRejectedValue(Object.assign(new Error("Couldn't find that."), {data: {id: 'not_found'}}));
 
     await expect(TelemetryDrainDisplay.run([DRAIN_ID, '--target-org', testOrg.username])).rejects.toThrow(
-      `Heroku didn't find a telemetry drain with ID ${DRAIN_ID}.`,
+      `Elastic Compute didn't find a telemetry drain with ID ${DRAIN_ID}.`,
     );
   });
 
@@ -277,7 +277,7 @@ describe('compute display telemetry-drain', () => {
     requestStub.mockRejectedValue(Object.assign(new Error('bad proxy_url'), {errorCode: 'HEROKU_PROXY_ERROR'}));
 
     await expect(TelemetryDrainDisplay.run([DRAIN_ID, '--target-org', testOrg.username])).rejects.toThrow(
-      'The Salesforce Heroku API proxy rejected the request: bad proxy_url',
+      'The Salesforce Elastic Compute API proxy rejected the request: bad proxy_url',
     );
   });
 
@@ -285,7 +285,7 @@ describe('compute display telemetry-drain', () => {
     requestStub.mockRejectedValue(new Error('socket hang up'));
 
     await expect(TelemetryDrainDisplay.run([DRAIN_ID, '--target-org', testOrg.username])).rejects.toThrow(
-      "Couldn't reach the Heroku Platform API through Salesforce: socket hang up",
+      "Couldn't reach the Elastic Compute service through Salesforce: socket hang up",
     );
   });
 

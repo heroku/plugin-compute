@@ -159,7 +159,7 @@ describe('compute get build-log', () => {
   it('throws error.herokuAppIdentifierUnavailable when the app has a build but no ExternalAppIdentifier yet, without calling the proxy or fetch', async () => {
     resolveWith([{...buildingRecord, ExternalAppIdentifier: undefined}]);
 
-    await expect(BuildLog.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow("doesn't have a Heroku app identifier yet");
+    await expect(BuildLog.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow("doesn't have an Elastic Compute app identifier yet");
 
     expect(findListBuildsCall(requestStub)).toBeUndefined();
     expect(fetchStub).not.toHaveBeenCalled();
@@ -215,7 +215,7 @@ describe('compute get build-log', () => {
     resolveWith([buildingRecord]);
     requestStub.mockRejectedValue(Object.assign(new Error("Couldn't find that app."), {data: {id: 'not_found'}}));
 
-    await expect(BuildLog.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow("Heroku didn't find an app named CreditRatingScorer");
+    await expect(BuildLog.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow("Elastic Compute didn't find an app named CreditRatingScorer");
   });
 
   it('propagates the not-found error from the SOQL pre-check without calling the Heroku proxy', async () => {
@@ -239,7 +239,7 @@ describe('compute get build-log', () => {
     requestStub.mockRejectedValue(new Error('socket hang up'));
 
     await expect(BuildLog.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow(
-      "Couldn't reach the Heroku Platform API through Salesforce: socket hang up",
+      "Couldn't reach the Elastic Compute service through Salesforce: socket hang up",
     );
   });
 

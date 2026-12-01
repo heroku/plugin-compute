@@ -37,7 +37,7 @@ Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages(PLUGIN_NAME, 'compute.display');
 
 // herokuApp/formation/release are best-effort supplements to the org-side ComputeAppSummary
-// fields, fetched from Heroku via the Salesforce proxy -- never a replacement for the org-side
+// fields, fetched from the compute runtime via the Salesforce proxy -- never a replacement for the org-side
 // fields, and never fatal to the command if any fetch fails.
 export type ComputeDisplayResult = ComputeAppSummary & {
   formation?: HerokuFormationSummary;
@@ -46,7 +46,7 @@ export type ComputeDisplayResult = ComputeAppSummary & {
   release?: number;
 };
 
-// Heroku's own TYPE=COUNT[:SIZE] scale-target shape (see `sf compute scale`), reused here to
+// The TYPE=COUNT[:SIZE] scale-target shape (see `sf compute scale`), reused here to
 // render the Formation row -- e.g. "web=1:eco", or "web=2, worker=1:standard-1x" for multiple.
 function formatFormation(formation: HerokuFormationSummary | undefined): string {
   if (!formation || formation.length === 0) {
@@ -104,8 +104,8 @@ export default class Display extends SfCommand<ComputeDisplayResult> {
     const orgId = flags['target-org'].getOrgId();
     const appId = pickHerokuAppId(record);
 
-    // No Heroku app id yet (the deploy hasn't created the Heroku app) -- skip every proxy call
-    // entirely and let the Heroku App table render its placeholder dashes below. Not a
+    // No compute runtime app id yet (the deploy hasn't created the runtime app) -- skip every proxy call
+    // entirely and let the Runtime table render its placeholder dashes below. Not a
     // warning-worthy condition: it's the expected state for a brand-new app.
     let herokuApp: HerokuAppSummary | undefined;
     let formation: HerokuFormationSummary | undefined;
@@ -202,13 +202,13 @@ export default class Display extends SfCommand<ComputeDisplayResult> {
     });
   }
 
-  // Every row is fetched from Heroku via the Salesforce proxy above.
+  // Every row is fetched from the compute runtime via the Salesforce proxy above.
   private renderHerokuAppTable(
     herokuApp: HerokuAppSummary | undefined,
     formation: HerokuFormationSummary | undefined,
     release: number | undefined,
   ): void {
-    this.styledHeader('Heroku App');
+    this.styledHeader('Runtime');
     this.table({
       data: [
         {key: 'App Name', value: herokuApp?.name ?? '-'},

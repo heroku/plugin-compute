@@ -32,7 +32,7 @@ export function requireConfigVar(configVars: Record<string, string>, name: strin
   return configVars[key];
 }
 
-// Right-pads each key to the widest key's width (plus Heroku's own two-space minimum gap) so
+// Right-pads each key to the widest key's width (plus the runtime's own two-space minimum gap) so
 // values line up in a column -- shared by `list config` and multi-key `get config` so the two
 // commands agree visually when run back-to-back.
 export function formatConfigVarLines(configVars: Record<string, string>): string[] {

@@ -7,7 +7,7 @@ Resize or rescale a compute app's dyno formation.
 Updates a single process type's dyno size and/or quantity for a deployed
 compute app. Pass the process type with --process-type and at least one of
 --quantity or --size. This goes through the target org's Salesforce Connect
-API, which calls Heroku on your behalf.
+API, which scales the compute app on your behalf.
 
 # flags.process-type.summary
 

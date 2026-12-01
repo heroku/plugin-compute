@@ -245,7 +245,7 @@ describe('compute scale', () => {
 
     await expect(
       Scale.run(['--process-type', 'web', '--quantity', '1', '--name', 'CreditRatingScorer', '--target-org', testOrg.username]),
-    ).rejects.toThrow("doesn't have a Heroku app identifier yet");
+    ).rejects.toThrow("doesn't have an Elastic Compute app identifier yet");
 
     expect(findFormationCall(requestStub)).toBeUndefined();
   });
@@ -297,7 +297,7 @@ describe('compute scale', () => {
 
     await expect(
       Scale.run(['--process-type', 'web', '--quantity', '1', '--name', 'CreditRatingScorer', '--target-org', testOrg.username]),
-    ).rejects.toThrow('The Salesforce Heroku API proxy rejected the request: bad proxy_url');
+    ).rejects.toThrow('The Salesforce Elastic Compute API proxy rejected the request: bad proxy_url');
   });
 
   it('wraps an unrecognized proxy failure as error.herokuApiRequestFailed', async () => {
@@ -305,7 +305,7 @@ describe('compute scale', () => {
 
     await expect(
       Scale.run(['--process-type', 'web', '--quantity', '1', '--name', 'CreditRatingScorer', '--target-org', testOrg.username]),
-    ).rejects.toThrow("Couldn't reach the Heroku Platform API through Salesforce: socket hang up");
+    ).rejects.toThrow("Couldn't reach the Elastic Compute service through Salesforce: socket hang up");
   });
 
   it('returns the flattened result under --json, not the full status envelope', async () => {

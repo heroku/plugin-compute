@@ -248,7 +248,7 @@ DESCRIPTION
   --output-dir) with a compute metadata file, a Procfile, a project.toml, and
   starter source in the language you choose with --language. No org is
   contacted, but this command does fetch the starter source for the chosen
-  language from its Heroku AppLink reference app on GitHub, so it requires
+  language from its AppLink reference app on GitHub, so it requires
   outbound network access.
 
   This command is deprecated but still works. When you move to sf template generate
@@ -273,7 +273,7 @@ FLAG DESCRIPTIONS
 
   -l, --language=node|python  Language to scaffold the starter project in.
 
-    Compute apps can run any Heroku-supported language, but generate currently
+    Compute apps can run any language Elastic Compute supports, but generate currently
     scaffolds starters for node and python only.
 ```
 
@@ -310,7 +310,7 @@ DESCRIPTION
   for the ongoing runtime log.
 
   This is a read-only, org-mediated lookup by --name (the app's DeveloperName)
-  -- the org calls Heroku's Build Info API on your behalf. It doesn't read from
+  -- the org fetches the build details from Elastic Compute on your behalf. It doesn't read from
   or require a local Salesforce DX project.
 
 EXAMPLES
@@ -345,8 +345,8 @@ GLOBAL FLAGS
 DESCRIPTION
   Print one or more of a compute app's config var values.
 
-  Goes through the target org's Salesforce Connect API, which calls Heroku on
-  your behalf. Pass a single key to print its bare value, or more than one to
+  Goes through the target org's Salesforce Connect API, which reads the compute
+  app's config on your behalf. Pass a single key to print its bare value, or more than one to
   print each as key: value. Fails if any requested key isn't currently set.
 
 EXAMPLES
@@ -403,7 +403,7 @@ DESCRIPTION
   received by then; if none arrived, it fails with a timeout error.
 
   This is an org-mediated operation by --name (the app's DeveloperName) -- the
-  org creates a log session with Heroku on your behalf and hands back a
+  org creates a log session for the compute app on your behalf and hands back a
   short-lived, pre-authorized URL that the CLI reads from directly. It doesn't
   read from or require a local Salesforce DX project.
 
@@ -481,7 +481,7 @@ DESCRIPTION
 
   Shows every config var (environment variable) currently set for a deployed
   compute app, sorted alphabetically. Goes through the target org's Salesforce
-  Connect API, which calls Heroku on your behalf. Use sf compute get config to
+  Connect API, which reads the compute app's config on your behalf. Use sf compute get config to
   read a single var's value, sf compute set config to add or change vars, or
   sf compute unset config to remove them.
 
@@ -561,7 +561,7 @@ DESCRIPTION
   Updates a single process type's dyno size and/or quantity for a deployed
   compute app. Pass the process type with --process-type and at least one of
   --quantity or --size. This goes through the target org's Salesforce Connect
-  API, which calls Heroku on your behalf.
+  API, which scales the compute app on your behalf.
 
 EXAMPLES
   Change a process type's dyno size:
@@ -608,8 +608,8 @@ GLOBAL FLAGS
 DESCRIPTION
   Set one or more of a compute app's config vars.
 
-  Goes through the target org's Salesforce Connect API, which calls Heroku on
-  your behalf. Setting a config var restarts the app's dynos so the new value
+  Goes through the target org's Salesforce Connect API, which changes the compute
+  app's config on your behalf. Setting a config var restarts the app's dynos so the new value
   takes effect. Pass one or more KEY=VALUE pairs; a key that doesn't already
   exist is created.
 
@@ -686,7 +686,7 @@ DESCRIPTION
   most recent lines, use compute get runtime-log.
 
   This is an org-mediated operation by --name (the app's DeveloperName) -- the
-  org creates a log session with Heroku on your behalf and hands back a
+  org creates a log session for the compute app on your behalf and hands back a
   short-lived, pre-authorized URL that the CLI reads from directly. It doesn't
   read from or require a local Salesforce DX project.
 
@@ -726,8 +726,8 @@ GLOBAL FLAGS
 DESCRIPTION
   Unset one or more of a compute app's config vars.
 
-  Goes through the target org's Salesforce Connect API, which calls Heroku on
-  your behalf. Unsetting a config var restarts the app's dynos so the removal
+  Goes through the target org's Salesforce Connect API, which changes the compute
+  app's config on your behalf. Unsetting a config var restarts the app's dynos so the removal
   takes effect. Fails if any requested key isn't currently set.
 
 EXAMPLES

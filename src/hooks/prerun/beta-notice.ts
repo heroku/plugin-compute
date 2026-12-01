@@ -66,7 +66,7 @@ async function claimNotice(markerPath: string): Promise<boolean> {
 
 /**
  * Shows the approved Beta services notice the first time a compute command runs.
- * Warns on stderr (as the Heroku CLI's terms-of-service hook does) so JSON and piped stdout stay clean, never prompts, and never
+ * Warns on stderr (as the equivalent CLI hook does) so JSON and piped stdout stay clean, never prompts, and never
  * fails the command, so it is safe in non-interactive and CI use.
  *
  * oclif runs every plugin's prerun hook for every sf command, so the cheap checks come

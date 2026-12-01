@@ -180,21 +180,21 @@ describe('herokuProxyApi telemetry drains', () => {
     it('maps a not_found on an app-scoped call to error.herokuAppNotFound, naming the app', async () => {
       requestStub.mockRejectedValue(Object.assign(new Error("Couldn't find that."), {data: {id: 'not_found'}}));
       await expect(listTelemetryDrainsViaProxy(connection, {appId: APP_ID, name: APP_NAME})).rejects.toThrow(
-        `Heroku didn't find an app named ${APP_NAME}.`,
+        `Elastic Compute didn't find an app named ${APP_NAME}.`,
       );
     });
 
     it('maps a not_found on a drain-id call to error.telemetryDrainNotFound, naming the drain', async () => {
       requestStub.mockRejectedValue(Object.assign(new Error("Couldn't find that."), {data: {id: 'not_found'}}));
       await expect(fetchTelemetryDrainViaProxy(connection, {drainId: DRAIN_ID})).rejects.toThrow(
-        `Heroku didn't find a telemetry drain with ID ${DRAIN_ID}.`,
+        `Elastic Compute didn't find a telemetry drain with ID ${DRAIN_ID}.`,
       );
     });
 
     it('maps a HEROKU_PROXY_ERROR to error.herokuProxyRequestFailed', async () => {
       requestStub.mockRejectedValue(Object.assign(new Error('bad proxy_url'), {errorCode: 'HEROKU_PROXY_ERROR'}));
       await expect(fetchTelemetryDrainViaProxy(connection, {drainId: DRAIN_ID})).rejects.toThrow(
-        'The Salesforce Heroku API proxy rejected the request: bad proxy_url',
+        'The Salesforce Elastic Compute API proxy rejected the request: bad proxy_url',
       );
     });
 
@@ -213,13 +213,13 @@ describe('herokuProxyApi telemetry drains', () => {
           exporterType: 'otlp',
           signals: ['traces'],
         }),
-      ).rejects.toThrow('Heroku rejected the request: endpoint is not a valid URL');
+      ).rejects.toThrow('Elastic Compute rejected the request: endpoint is not a valid URL');
     });
 
     it('maps an unrecognized failure to error.herokuApiRequestFailed', async () => {
       requestStub.mockRejectedValue(new Error('socket hang up'));
       await expect(fetchTelemetryDrainViaProxy(connection, {drainId: DRAIN_ID})).rejects.toThrow(
-        "Couldn't reach the Heroku Platform API through Salesforce: socket hang up",
+        "Couldn't reach the Elastic Compute service through Salesforce: socket hang up",
       );
     });
   });

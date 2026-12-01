@@ -103,7 +103,7 @@ export default class TelemetryDrainDisplay extends SfCommand<ComputeTelemetryDra
       return {app: developerName, display: developerName};
     }
 
-    this.debug('no compute app resolved for Heroku app id %s; labelling App with the id', owner.id);
-    return {app: owner.id, display: `${owner.id} (Heroku app id)`};
+    this.debug('no compute app resolved for runtime app id %s; labelling App with the id', owner.id);
+    return {app: owner.id, display: `${owner.id} (runtime app id)`};
   }
 }

@@ -102,7 +102,7 @@ Couldn't reach the Elastic Compute service through Salesforce: %s
 
 # error.herokuApiRequestFailed.actions
 
-- Run the command again; if it still fails, wait a few minutes and try again.
+- Wait a few minutes, then run the command again.
 - Confirm the target org has compute apps enabled and that you have the DeployCompute or ManageCompute permission.
 
 # error.herokuProxyRequestFailed

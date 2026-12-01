@@ -32,6 +32,10 @@ We always recommend using the latest version of these commands bundled with the 
 sf plugins install @heroku/plugin-compute@x.y.z
 ```
 
+## Beta notice
+
+Elastic Compute is a beta service. The first time you run an `sf compute` command in an interactive terminal, the plugin prints the Beta services notice once. To skip it (for example in CI images that start with an empty cache), set `SF_COMPUTE_DISABLE_BETA_NOTICE=true`.
+
 ## Issues
 
 Please report any issues at https://github.com/forcedotcom/cli/issues
@@ -83,11 +87,25 @@ sf plugins link .
 sf plugins
 ```
 
+## Migrating from `sf compute deploy` and `sf compute source retrieve`
+
+`sf compute deploy` and `sf compute source retrieve` no longer deploy or retrieve compute apps. They still exist so existing scripts get these steps instead of a "command not found" error. Use the Compute variant of the deploy-retrieve plugin from your Salesforce DX project:
+
+```sh
+sf plugins install @salesforce/plugin-deploy-retrieve@compute
+
+# replaces `sf compute deploy`
+sf project deploy start --metadata ComputeApp:<app-name> --target-org <org>
+
+# replaces `sf compute source retrieve`
+sf project retrieve start --metadata ComputeApp:<app-name> --target-org <org>
+```
+
 ## Commands
 
 <!-- commands -->
 # Command Topics
 
-* [`sf compute`](docs/compute.md) - Manage Salesforce Compute apps.
+* [`sf compute`](docs/compute.md) - Manage Salesforce Compute apps. (Beta)
 
 <!-- commandsstop -->

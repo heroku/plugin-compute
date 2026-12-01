@@ -106,6 +106,6 @@ sf project retrieve start --metadata ComputeApp:<app-name> --target-org <org>
 <!-- commands -->
 # Command Topics
 
-* [`sf compute`](docs/compute.md) - Manage Salesforce Compute apps.
+* [`sf compute`](docs/compute.md) - Manage Salesforce Compute apps. (Beta)
 
 <!-- commandsstop -->

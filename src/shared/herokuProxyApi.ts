@@ -65,10 +65,10 @@ export class HerokuProxyError extends Error {
 function toHerokuProxyError(err: unknown): HerokuProxyError {
   const httpErr = err as {data?: {id?: string}; errorCode?: string; message?: string};
   if (httpErr.errorCode === 'HEROKU_PROXY_ERROR') {
-    return new HerokuProxyError(httpErr.message ?? 'The Salesforce Heroku proxy rejected the request.', 'proxy');
+    return new HerokuProxyError(httpErr.message ?? 'No details were returned.', 'proxy');
   }
 
-  return new HerokuProxyError(httpErr.message ?? 'Heroku rejected the request.', 'heroku', httpErr.data?.id);
+  return new HerokuProxyError(httpErr.message ?? 'No details were returned.', 'heroku', httpErr.data?.id);
 }
 
 type HerokuProxyRequestOptions = {
@@ -303,8 +303,8 @@ export async function createComputeLogSessionViaProxy(
       } satisfies components['schemas']['LogSessionCreateRequest'],
     });
     if (!session.logplex_url) {
-      throw messages.createError('error.herokuApiRequestFailed', [
-        'Heroku returned a log session with no logplex_url.',
+      throw messages.createError('error.herokuRequestRejected', [
+        'The response did not include a log URL.',
       ]);
     }
 

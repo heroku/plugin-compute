@@ -128,7 +128,7 @@ describe('compute display', () => {
     await Display.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username]);
 
     const headers = sfCommandStubs.styledHeader.getCalls().flatMap(c => c.args);
-    expect(headers).toContain('Runtime');
+    expect(headers).toContain('Elastic Compute');
   });
 
   it('renders External Service, Current Build, and Latest Deployment sections under --verbose', async () => {
@@ -421,7 +421,7 @@ describe('compute display via the Heroku proxy', () => {
     });
   }
 
-  it('supplements the org-side result with the dyno formation and release, and renders both in the Runtime table', async () => {
+  it('supplements the org-side result with the dyno formation and release, and renders both in the Elastic Compute table', async () => {
     stubProxyResponses(
       [{dyno_size: {id: 'sz1', name: 'Standard-1X'}, quantity: 2, type: 'web'}],
       [{version: 11}],
@@ -432,7 +432,7 @@ describe('compute display via the Heroku proxy', () => {
     expect(result.formation).toEqual([{dynoSize: 'Standard-1X', quantity: 2, type: 'web'}]);
     expect(result.release).toBe(11);
     const headers = sfCommandStubs.styledHeader.getCalls().flatMap(c => c.args);
-    expect(headers).toContain('Runtime');
+    expect(headers).toContain('Elastic Compute');
 
     const tableCalls = sfCommandStubs.table.getCalls() as unknown as Array<{
       args: [{data: Array<{key: string; value: string}>}];
@@ -503,7 +503,7 @@ describe('compute display via the Heroku proxy', () => {
     ).toContain("Couldn't fetch app details from Elastic Compute");
   });
 
-  it('still renders the Runtime table (with a placeholder Formation row) when the formation is empty', async () => {
+  it('still renders the Elastic Compute table (with a placeholder Formation row) when the formation is empty', async () => {
     stubProxyResponses([], []);
 
     const result = await Display.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username]);
@@ -511,7 +511,7 @@ describe('compute display via the Heroku proxy', () => {
     expect(result.formation).toEqual([]);
     expect(result.release).toBeUndefined();
     const headers = sfCommandStubs.styledHeader.getCalls().flatMap(c => c.args);
-    expect(headers).toContain('Runtime');
+    expect(headers).toContain('Elastic Compute');
   });
 
   it('warns and still returns the org-side result when the formation proxy call fails, without formation in the result', async () => {

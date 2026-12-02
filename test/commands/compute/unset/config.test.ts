@@ -218,7 +218,7 @@ describe('compute unset config', () => {
       totalSize: 1,
     });
 
-    await expect(ConfigUnset.run(['LOG_LEVEL', '--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow("doesn't have an Elastic Compute app identifier yet");
+    await expect(ConfigUnset.run(['LOG_LEVEL', '--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow("doesn't have an Elastic Compute app ID yet");
 
     expect(findConfigVarsCall(requestStub)).toBeUndefined();
   });

@@ -148,7 +148,7 @@ describe('compute list config', () => {
       totalSize: 1,
     });
 
-    await expect(ConfigList.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow("doesn't have an Elastic Compute app identifier yet");
+    await expect(ConfigList.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow("doesn't have an Elastic Compute app ID yet");
 
     expect(findConfigVarsCall(requestStub)).toBeUndefined();
   });

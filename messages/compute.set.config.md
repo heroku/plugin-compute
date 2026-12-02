@@ -4,9 +4,9 @@ Set one or more of a compute app's config vars.
 
 # description
 
-Goes through the target org's Salesforce Connect API, which changes the compute
-app's config on your behalf. Setting a config var restarts the app's dynos so the new value
-takes effect. Pass one or more KEY=VALUE pairs; a key that doesn't already
+Goes through the target org's Salesforce Connect API, which updates the compute
+app's config on your behalf. Setting a config var restarts the app's dynos so the
+new value takes effect. Pass one or more KEY=VALUE pairs; a key that doesn't already
 exist is created.
 
 # args.pair.summary

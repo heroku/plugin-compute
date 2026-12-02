@@ -258,7 +258,7 @@ describe('compute list telemetry-drain', () => {
 
     await expect(
       TelemetryDrainList.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username]),
-    ).rejects.toThrow("doesn't have an Elastic Compute app identifier yet");
+    ).rejects.toThrow("doesn't have an Elastic Compute app ID yet");
 
     expect(findDrainsCall(requestStub)).toBeUndefined();
   });

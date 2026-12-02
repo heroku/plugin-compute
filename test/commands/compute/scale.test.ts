@@ -245,7 +245,7 @@ describe('compute scale', () => {
 
     await expect(
       Scale.run(['--process-type', 'web', '--quantity', '1', '--name', 'CreditRatingScorer', '--target-org', testOrg.username]),
-    ).rejects.toThrow("doesn't have an Elastic Compute app identifier yet");
+    ).rejects.toThrow("doesn't have an Elastic Compute app ID yet");
 
     expect(findFormationCall(requestStub)).toBeUndefined();
   });

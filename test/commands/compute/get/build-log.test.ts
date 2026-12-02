@@ -159,7 +159,7 @@ describe('compute get build-log', () => {
   it('throws error.herokuAppIdentifierUnavailable when the app has a build but no ExternalAppIdentifier yet, without calling the proxy or fetch', async () => {
     resolveWith([{...buildingRecord, ExternalAppIdentifier: undefined}]);
 
-    await expect(BuildLog.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow("doesn't have an Elastic Compute app identifier yet");
+    await expect(BuildLog.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow("doesn't have an Elastic Compute app ID yet");
 
     expect(findListBuildsCall(requestStub)).toBeUndefined();
     expect(fetchStub).not.toHaveBeenCalled();

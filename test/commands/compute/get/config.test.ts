@@ -195,7 +195,7 @@ describe('compute get config', () => {
       totalSize: 1,
     });
 
-    await expect(ConfigGet.run(['STRIPE_KEY', '--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow("doesn't have an Elastic Compute app identifier yet");
+    await expect(ConfigGet.run(['STRIPE_KEY', '--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow("doesn't have an Elastic Compute app ID yet");
 
     expect(findConfigVarsCall(requestStub)).toBeUndefined();
   });

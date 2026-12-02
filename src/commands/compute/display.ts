@@ -105,7 +105,7 @@ export default class Display extends SfCommand<ComputeDisplayResult> {
     const appId = pickHerokuAppId(record);
 
     // No compute runtime app id yet (the deploy hasn't created the runtime app) -- skip every proxy call
-    // entirely and let the Runtime table render its placeholder dashes below. Not a
+    // entirely and let the Elastic Compute table render its placeholder dashes below. Not a
     // warning-worthy condition: it's the expected state for a brand-new app.
     let herokuApp: HerokuAppSummary | undefined;
     let formation: HerokuFormationSummary | undefined;
@@ -208,7 +208,7 @@ export default class Display extends SfCommand<ComputeDisplayResult> {
     formation: HerokuFormationSummary | undefined,
     release: number | undefined,
   ): void {
-    this.styledHeader('Runtime');
+    this.styledHeader('Elastic Compute');
     this.table({
       data: [
         {key: 'App Name', value: herokuApp?.name ?? '-'},

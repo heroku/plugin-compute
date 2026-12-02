@@ -4,9 +4,9 @@ Unset one or more of a compute app's config vars.
 
 # description
 
-Goes through the target org's Salesforce Connect API, which changes the compute
-app's config on your behalf. Unsetting a config var restarts the app's dynos so the removal
-takes effect. Fails if any requested key isn't currently set.
+Goes through the target org's Salesforce Connect API, which removes the config
+vars from the compute app on your behalf. Unsetting a config var restarts the app's
+dynos so the removal takes effect. Fails if any requested key isn't currently set.
 
 # args.key.summary
 

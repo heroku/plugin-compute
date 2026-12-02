@@ -1,7 +1,7 @@
 `sf compute`
 ============
 
-Manage Salesforce Compute apps. (Beta)
+Manage Elastic Compute apps. (Beta)
 
 * [`sf compute create telemetry-drain`](#sf-compute-create-telemetry-drain)
 * [`sf compute delete telemetry-drain ID`](#sf-compute-delete-telemetry-drain-id)
@@ -248,7 +248,7 @@ DESCRIPTION
   --output-dir) with a compute metadata file, a Procfile, a project.toml, and
   starter source in the language you choose with --language. No org is
   contacted, but this command does fetch the starter source for the chosen
-  language from its AppLink reference app on GitHub, so it requires
+  language from the AppLink reference app on GitHub, so it requires
   outbound network access.
 
   This command is deprecated but still works. When you move to sf template generate
@@ -273,8 +273,8 @@ FLAG DESCRIPTIONS
 
   -l, --language=node|python  Language to scaffold the starter project in.
 
-    Compute apps can run any language Elastic Compute supports, but generate currently
-    scaffolds starters for node and python only.
+    Compute apps can run any language Elastic Compute supports, but generate
+    currently scaffolds starters for node and python only.
 ```
 
 _See code: [src/commands/compute/generate.ts](https://github.com/heroku/plugin-compute/blob/v0.5.0/src/commands/compute/generate.ts)_
@@ -310,8 +310,8 @@ DESCRIPTION
   for the ongoing runtime log.
 
   This is a read-only, org-mediated lookup by --name (the app's DeveloperName)
-  -- the org fetches the build details from Elastic Compute on your behalf. It doesn't read from
-  or require a local Salesforce DX project.
+  -- the org fetches the build details from Elastic Compute on your behalf. It
+  doesn't read from or require a local Salesforce DX project.
 
 EXAMPLES
   Print the latest build's log:
@@ -608,9 +608,9 @@ GLOBAL FLAGS
 DESCRIPTION
   Set one or more of a compute app's config vars.
 
-  Goes through the target org's Salesforce Connect API, which changes the compute
-  app's config on your behalf. Setting a config var restarts the app's dynos so the new value
-  takes effect. Pass one or more KEY=VALUE pairs; a key that doesn't already
+  Goes through the target org's Salesforce Connect API, which updates the compute
+  app's config on your behalf. Setting a config var restarts the app's dynos so the
+  new value takes effect. Pass one or more KEY=VALUE pairs; a key that doesn't already
   exist is created.
 
 EXAMPLES
@@ -726,9 +726,9 @@ GLOBAL FLAGS
 DESCRIPTION
   Unset one or more of a compute app's config vars.
 
-  Goes through the target org's Salesforce Connect API, which changes the compute
-  app's config on your behalf. Unsetting a config var restarts the app's dynos so the removal
-  takes effect. Fails if any requested key isn't currently set.
+  Goes through the target org's Salesforce Connect API, which removes the config
+  vars from the compute app on your behalf. Unsetting a config var restarts the app's
+  dynos so the removal takes effect. Fails if any requested key isn't currently set.
 
 EXAMPLES
   Unset a single config var:

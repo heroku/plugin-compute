@@ -93,7 +93,7 @@ Elastic Compute didn't find an app named %s.
 
 # error.herokuAppNotFound.actions
 
-- Confirm the compute app's DeveloperName matches the app's name in Elastic Compute.
+- Confirm --name is the compute app's DeveloperName in the target org.
 - Run the command again; if it still fails, check Setup for outstanding compute app errors.
 
 # error.herokuApiRequestFailed
@@ -102,7 +102,7 @@ Couldn't reach the Elastic Compute service through Salesforce: %s
 
 # error.herokuApiRequestFailed.actions
 
-- Wait a few minutes, then run the command again.
+- Wait a few minutes, then run the command again. If it still fails, check Setup for outstanding compute app errors or contact Salesforce Support.
 - Confirm the target org has compute apps enabled and that you have the DeployCompute or ManageCompute permission.
 
 # error.herokuProxyRequestFailed
@@ -135,7 +135,7 @@ Elastic Compute didn't find app %s or its %s process type.
 
 # error.herokuAppIdentifierUnavailable
 
-Compute app %s doesn't have an Elastic Compute app identifier yet.
+Compute app %s doesn't have an Elastic Compute app ID yet.
 
 # error.herokuAppIdentifierUnavailable.actions
 

@@ -8,7 +8,7 @@ Creates the app directory under force-app/main/default/computeApps/<name>/ (or
 --output-dir) with a compute metadata file, a Procfile, a project.toml, and
 starter source in the language you choose with --language. No org is
 contacted, but this command does fetch the starter source for the chosen
-language from its AppLink reference app on GitHub, so it requires
+language from the AppLink reference app on GitHub, so it requires
 outbound network access.
 
 This command is deprecated but still works. When you move to sf template generate
@@ -39,8 +39,8 @@ Language to scaffold the starter project in.
 
 # flags.language.description
 
-Compute apps can run any language Elastic Compute supports, but generate currently
-scaffolds starters for node and python only.
+Compute apps can run any language Elastic Compute supports, but generate
+currently scaffolds starters for node and python only.
 
 # examples
 

@@ -339,7 +339,7 @@ describe('computeQuery.requireHerokuAppId', () => {
 
     expect(error).toBeDefined();
     expect(error?.message).toContain('CreditRatingScorer');
-    expect(error?.message).toContain("doesn't have an Elastic Compute app identifier yet");
+    expect(error?.message).toContain("doesn't have an Elastic Compute app ID yet");
   });
 });
 
@@ -369,7 +369,7 @@ describe('computeQuery.resolveHerokuAppId', () => {
     }
 
     expect(error).toBeDefined();
-    expect(error?.message).toContain("doesn't have an Elastic Compute app identifier yet");
+    expect(error?.message).toContain("doesn't have an Elastic Compute app ID yet");
   });
 
   it('propagates the underlying appNotFoundInOrg error when the app does not exist in the org', async () => {

@@ -80,7 +80,7 @@ export default class TelemetryDrainCreate extends SfCommand<ComputeTelemetryDrai
     const signals = validateAndFormatSignals(flags.signals);
     const exporterType = exporterTypeForTransport(flags.transport);
     // Always send exporter.headers, even when empty: the Elastic Compute API rejects a create request that omits it
-    // (despite the OpenAPI spec marking it optional), and the equivalent CLI command does the same.
+    // (despite the OpenAPI spec marking it optional).
     const headers = flags.header ? parseHeaderFlags(flags.header) : {};
 
     const connection = flags['target-org'].getConnection(flags['api-version']);

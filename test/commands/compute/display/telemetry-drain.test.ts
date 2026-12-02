@@ -155,7 +155,7 @@ describe('compute display telemetry-drain', () => {
     // A failed label is non-fatal -- debug-logged, never warned.
     expect(sfCommandStubs.warn.called).toBe(false);
     const [{data}] = sfCommandStubs.table.firstCall.args as [{data: Array<{key: string; value: string}>}];
-    expect(data.find(r => r.key === 'App')?.value).toBe(`${OWNER_APP_ID} (runtime app id)`);
+    expect(data.find(r => r.key === 'App')?.value).toBe(`${OWNER_APP_ID} (Elastic Compute app ID)`);
     expect(data.find(r => r.key === 'Signals')?.value).toBe('traces, logs');
   });
 
@@ -168,7 +168,7 @@ describe('compute display telemetry-drain', () => {
     expect(result.app).toBe(OWNER_APP_ID);
     expect(sfCommandStubs.warn.called).toBe(false);
     const [{data}] = sfCommandStubs.table.firstCall.args as [{data: Array<{key: string; value: string}>}];
-    expect(data.find(r => r.key === 'App')?.value).toBe(`${OWNER_APP_ID} (runtime app id)`);
+    expect(data.find(r => r.key === 'App')?.value).toBe(`${OWNER_APP_ID} (Elastic Compute app ID)`);
   });
 
   it('never guesses when more than one compute app matches the owner id -- falls back to the qualified Heroku id', async () => {
@@ -184,7 +184,7 @@ describe('compute display telemetry-drain', () => {
     expect(result.app).toBe(OWNER_APP_ID);
     expect(sfCommandStubs.warn.called).toBe(false);
     const [{data}] = sfCommandStubs.table.firstCall.args as [{data: Array<{key: string; value: string}>}];
-    expect(data.find(r => r.key === 'App')?.value).toBe(`${OWNER_APP_ID} (runtime app id)`);
+    expect(data.find(r => r.key === 'App')?.value).toBe(`${OWNER_APP_ID} (Elastic Compute app ID)`);
   });
 
   it('does not resolve an app and labels App with the owner id for a space-owned drain', async () => {

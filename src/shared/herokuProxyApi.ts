@@ -26,7 +26,7 @@ const messages = Messages.loadMessages(PLUGIN_NAME, 'compute.errors');
 
 const HEROKU_API_BASE_URL = 'https://api.heroku.com';
 const HEROKU_ACCEPT_HEADER = 'application/vnd.heroku+json; version=3';
-// Heroku's telemetry-drains endpoints are only exposed under the `3.sdk` Accept variant -- the plain
+// The telemetry-drains endpoints are only exposed under the `3.sdk` Accept variant -- the plain
 // `version=3` media type 406s them. Scoped to the telemetry functions below via a per-call header
 // override (see listTelemetryDrainsViaProxy et al.); promoting it to the module default would wrongly
 // change the Accept for every other (App/Formation/ConfigVars/Release/Build/LogSession) call.
@@ -36,12 +36,12 @@ const HEROKU_ACCEPT_HEADER_SDK = 'application/vnd.heroku+json; version=3.sdk';
 // without forcing every caller to re-derive which one it got:
 // - 'proxy': the proxy itself rejected the request (bad proxy_url, 502 on the 25 MiB response
 //   cap, etc.) -- its body is [{ errorCode: 'HEROKU_PROXY_ERROR', message }].
-// - 'heroku': Heroku's own passthrough error surfaced -- its body is { id, message, url? }, with
-//   Heroku's real HTTP status preserved on the wire (jsforce's HttpApiError doesn't expose that
+// - 'heroku': the runtime's own passthrough error surfaced -- its body is { id, message, url? }, with
+//   the runtime's real HTTP status preserved on the wire (jsforce's HttpApiError doesn't expose that
 //   status as a typed field, only the parsed body, so callers key off `herokuErrorId`, not a
 //   status code).
 export class HerokuProxyError extends Error {
-  // Heroku's own machine-readable `id` (e.g. 'not_found') when origin === 'heroku'; undefined for
+  // The runtime's own machine-readable `id` (e.g. 'not_found') when origin === 'heroku'; undefined for
   // a proxy-originated error, which has no equivalent field.
   public readonly herokuErrorId?: string;
   public readonly origin: 'heroku' | 'proxy';
@@ -59,34 +59,34 @@ export class HerokuProxyError extends Error {
 // field, or leaves it undefined. Confirmed against both shapes this proxy can return:
 // - Proxy-originated: [{ errorCode: 'HEROKU_PROXY_ERROR', message }] unwraps to
 //   err.errorCode === 'HEROKU_PROXY_ERROR'.
-// - Heroku passthrough: { id, message, url? } has no errorCode field, so err.errorCode is
+// - Runtime passthrough: { id, message, url? } has no errorCode field, so err.errorCode is
 //   undefined -- classified via err.data.id instead. err.data always holds the raw parsed error
 //   object either way (HttpApiError's contract).
 function toHerokuProxyError(err: unknown): HerokuProxyError {
   const httpErr = err as {data?: {id?: string}; errorCode?: string; message?: string};
   if (httpErr.errorCode === 'HEROKU_PROXY_ERROR') {
-    return new HerokuProxyError(httpErr.message ?? 'The Salesforce Heroku proxy rejected the request.', 'proxy');
+    return new HerokuProxyError(httpErr.message ?? 'No details were returned.', 'proxy');
   }
 
-  return new HerokuProxyError(httpErr.message ?? 'Heroku rejected the request.', 'heroku', httpErr.data?.id);
+  return new HerokuProxyError(httpErr.message ?? 'No details were returned.', 'heroku', httpErr.data?.id);
 }
 
 type HerokuProxyRequestOptions = {
   body?: unknown;
-  /** Extra headers forwarded to Heroku through the proxy (e.g. Range for release pagination). */
+  /** Extra headers forwarded to the compute runtime through the proxy (e.g. Range for release pagination). */
   headers?: Record<string, string>;
   method: 'DELETE' | 'GET' | 'PATCH' | 'POST';
   /** Path params substituted into `path`'s `{...}` placeholders. */
   params?: Record<string, string>;
-  /** Heroku Platform API path, e.g. `/apps/{app_id_or_name}/formation`. */
+  /** Platform API path, e.g. `/apps/{app_id_or_name}/formation`. */
   path: string;
 };
 
 // THE ONLY function in this plugin that knows the /services/data/vXX.0/connect/compute/proxy?proxy_url=...
 // shape -- every exported function below calls this and otherwise looks like it's talking to
-// Heroku's typed API directly.
+// the runtime's typed API directly.
 //
-// proxy_url must carry the full target Heroku URL as a single percent-encoded query param value
+// proxy_url must carry the full target runtime URL as a single percent-encoded query param value
 // -- connection.request() is used (never raw fetch) so token refresh/retry/proxy settings apply,
 // and the literal /services/... path (rather than a relative one) is required so jsforce's
 // automatic API-version substitution doesn't undercut the v68+ floor resolveComputeApiVersion
@@ -128,11 +128,11 @@ function throwHerokuProxyComputeError(err: unknown, name: string | undefined, no
     throw messages.createError('error.herokuProxyRequestFailed', [err.message]);
   }
 
-  // A Heroku-origin error that carries Heroku's own machine-readable id (herokuErrorId defined, e.g.
+  // A runtime-origin error that carries the runtime's own machine-readable id (herokuErrorId defined, e.g.
   // 'invalid_params' on a 422 -- the most common create/update failure: a bad endpoint URL or a
-  // rejected signal/exporter combination) is a request Heroku *received and rejected*, so surface
-  // Heroku's own message as a rejection. A heroku-origin error WITHOUT an id (herokuErrorId
-  // undefined -- a connectivity/parse failure with no structured Heroku body, e.g. a socket error)
+  // rejected signal/exporter combination) is a request the runtime *received and rejected*, so surface
+  // the runtime's own message as a rejection. A heroku-origin error WITHOUT an id (herokuErrorId
+  // undefined -- a connectivity/parse failure with no structured runtime body, e.g. a socket error)
   // falls through to the connectivity-flavored herokuApiRequestFailed below, which is accurate for it.
   if (err instanceof HerokuProxyError && err.origin === 'heroku' && err.herokuErrorId !== undefined) {
     throw messages.createError('error.herokuRequestRejected', [err.message]);
@@ -141,7 +141,7 @@ function throwHerokuProxyComputeError(err: unknown, name: string | undefined, no
   throw messages.createError('error.herokuApiRequestFailed', [err instanceof Error ? err.message : String(err)]);
 }
 
-// Fields are optional because Heroku's App schema marks them all optional, so a missing one renders
+// Fields are optional because the runtime's App schema marks them all optional, so a missing one renders
 // as a placeholder dash rather than failing the fetch.
 export type HerokuAppSummary = {generation?: string; name?: string; region?: string};
 
@@ -259,7 +259,7 @@ export async function updateComputeConfigVarsViaProxy(
 
 // Shared by display.ts (formation display) and config/set.ts + config/unset.ts (post-update
 // release number) -- the one place that owns "list releases, take the highest version number."
-// Range: version ..; max=1, order=desc asks Heroku for just the single highest-version release,
+// Range: version ..; max=1, order=desc asks the runtime for just the single highest-version release,
 // but Math.max is still applied defensively rather than trusting max=1 to always return exactly
 // one element. Returns undefined (not an error) for a brand-new app with no releases yet.
 export async function fetchLatestReleaseVersionViaProxy(
@@ -285,7 +285,7 @@ export type HerokuLogSession = {logplexUrl: string};
 
 // Used by get/runtime-log.ts and tail/runtime-log.ts. `name` rides in the path (app_id_or_name),
 // not the request body -- unlike the
-// old /connect/compute/logs/session Connect resource, Heroku's own createLogSession takes the app
+// old /connect/compute/logs/session Connect resource, the runtime's own createLogSession takes the app
 // only as a path param.
 export async function createComputeLogSessionViaProxy(
   connection: Connection,
@@ -303,8 +303,8 @@ export async function createComputeLogSessionViaProxy(
       } satisfies components['schemas']['LogSessionCreateRequest'],
     });
     if (!session.logplex_url) {
-      throw messages.createError('error.herokuApiRequestFailed', [
-        'Heroku returned a log session with no logplex_url.',
+      throw messages.createError('error.herokuRequestRejected', [
+        'The response did not include a log URL.',
       ]);
     }
 
@@ -316,9 +316,9 @@ export async function createComputeLogSessionViaProxy(
 
 // Used by build/output.ts. There's no by-id path to a build's output_stream_url from the CLI's
 // side -- the only build identifier available is PlatformComputeAppBuild's Salesforce record Id
-// (from CurrentBuild.Id), not a Heroku build UUID, so getBuild-by-id isn't reachable. listBuilds
+// (from CurrentBuild.Id), not a runtime build UUID, so getBuild-by-id isn't reachable. listBuilds
 // returns oldest-first, so the latest build is the last element. Returns undefined (not an error)
-// both when the app has no builds yet on Heroku's side and when the latest build hasn't produced
+// both when the app has no builds yet on the runtime side and when the latest build hasn't produced
 // output_stream_url yet -- build/output.ts treats both the same as the old Connect resource's 404.
 export async function fetchLatestBuildOutputStreamUrlViaProxy(
   connection: Connection,
@@ -337,7 +337,7 @@ export async function fetchLatestBuildOutputStreamUrlViaProxy(
   }
 }
 
-// One of Heroku's telemetry-drain exporter types: `otlp` (OTLP/gRPC), `otlphttp` (OTLP/HTTP), or
+// One of the runtime's telemetry-drain exporter types: `otlp` (OTLP/gRPC), `otlphttp` (OTLP/HTTP), or
 // `splunk`. Derived from the generated spec so it stays in lockstep with the enum in
 // api-specs/heroku-platform-api.yaml. computeTelemetryDrain.ts maps a user-facing --transport onto
 // one of these (and back, for display).
@@ -438,7 +438,7 @@ export async function updateTelemetryDrainViaProxy(
   }
 }
 
-// Heroku's DELETE returns the deleted drain's representation, so this resolves to it (callers can
+// The runtime's DELETE returns the deleted drain's representation, so this resolves to it (callers can
 // confirm what was removed) rather than void.
 export async function deleteTelemetryDrainViaProxy(
   connection: Connection,

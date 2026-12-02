@@ -69,7 +69,7 @@
     ],
     "topics": {
       "compute": {
-        "description": "Manage Salesforce Compute apps. (Beta)"
+        "description": "Manage Elastic Compute apps. (Beta)"
       },
       "compute:get": {
         "description": "Retrieve read-only data about a compute app."

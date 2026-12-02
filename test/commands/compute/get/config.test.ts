@@ -160,7 +160,7 @@ describe('compute get config', () => {
     requestStub.mockRejectedValue(Object.assign(new Error('bad proxy_url'), {errorCode: 'HEROKU_PROXY_ERROR'}));
 
     await expect(ConfigGet.run(['STRIPE_KEY', '--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow(
-      'The Salesforce Heroku API proxy rejected the request: bad proxy_url',
+      'The Salesforce Elastic Compute API proxy rejected the request: bad proxy_url',
     );
   });
 
@@ -168,7 +168,7 @@ describe('compute get config', () => {
     requestStub.mockRejectedValue(new Error('socket hang up'));
 
     await expect(ConfigGet.run(['STRIPE_KEY', '--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow(
-      "Couldn't reach the Heroku Platform API through Salesforce: socket hang up",
+      "Couldn't reach the Elastic Compute service through Salesforce: socket hang up",
     );
   });
 
@@ -195,7 +195,7 @@ describe('compute get config', () => {
       totalSize: 1,
     });
 
-    await expect(ConfigGet.run(['STRIPE_KEY', '--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow("doesn't have a Heroku app identifier yet");
+    await expect(ConfigGet.run(['STRIPE_KEY', '--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow("doesn't have an Elastic Compute app ID yet");
 
     expect(findConfigVarsCall(requestStub)).toBeUndefined();
   });

@@ -107,7 +107,7 @@ export default class ConfigSet extends SfCommand<ComputeConfigSetResult> {
       throw error;
     }
 
-    // Heroku's own PATCH response carries no release number, so this is a second, independent
+    // The Elastic Compute PATCH response carries no release number, so this is a second, independent
     // call -- its failure is a best-effort miss (like display.ts's formation/release fetches),
     // not fatal to the config-set operation the spinner already reported as done.
     let release: number | undefined;

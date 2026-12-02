@@ -155,7 +155,7 @@ describe('compute display telemetry-drain', () => {
     // A failed label is non-fatal -- debug-logged, never warned.
     expect(sfCommandStubs.warn.called).toBe(false);
     const [{data}] = sfCommandStubs.table.firstCall.args as [{data: Array<{key: string; value: string}>}];
-    expect(data.find(r => r.key === 'App')?.value).toBe(`${OWNER_APP_ID} (Heroku app id)`);
+    expect(data.find(r => r.key === 'App')?.value).toBe(`${OWNER_APP_ID} (Elastic Compute app ID)`);
     expect(data.find(r => r.key === 'Signals')?.value).toBe('traces, logs');
   });
 
@@ -168,7 +168,7 @@ describe('compute display telemetry-drain', () => {
     expect(result.app).toBe(OWNER_APP_ID);
     expect(sfCommandStubs.warn.called).toBe(false);
     const [{data}] = sfCommandStubs.table.firstCall.args as [{data: Array<{key: string; value: string}>}];
-    expect(data.find(r => r.key === 'App')?.value).toBe(`${OWNER_APP_ID} (Heroku app id)`);
+    expect(data.find(r => r.key === 'App')?.value).toBe(`${OWNER_APP_ID} (Elastic Compute app ID)`);
   });
 
   it('never guesses when more than one compute app matches the owner id -- falls back to the qualified Heroku id', async () => {
@@ -184,7 +184,7 @@ describe('compute display telemetry-drain', () => {
     expect(result.app).toBe(OWNER_APP_ID);
     expect(sfCommandStubs.warn.called).toBe(false);
     const [{data}] = sfCommandStubs.table.firstCall.args as [{data: Array<{key: string; value: string}>}];
-    expect(data.find(r => r.key === 'App')?.value).toBe(`${OWNER_APP_ID} (Heroku app id)`);
+    expect(data.find(r => r.key === 'App')?.value).toBe(`${OWNER_APP_ID} (Elastic Compute app ID)`);
   });
 
   it('does not resolve an app and labels App with the owner id for a space-owned drain', async () => {
@@ -269,7 +269,7 @@ describe('compute display telemetry-drain', () => {
     requestStub.mockRejectedValue(Object.assign(new Error("Couldn't find that."), {data: {id: 'not_found'}}));
 
     await expect(TelemetryDrainDisplay.run([DRAIN_ID, '--target-org', testOrg.username])).rejects.toThrow(
-      `Heroku didn't find a telemetry drain with ID ${DRAIN_ID}.`,
+      `Elastic Compute didn't find a telemetry drain with ID ${DRAIN_ID}.`,
     );
   });
 
@@ -277,7 +277,7 @@ describe('compute display telemetry-drain', () => {
     requestStub.mockRejectedValue(Object.assign(new Error('bad proxy_url'), {errorCode: 'HEROKU_PROXY_ERROR'}));
 
     await expect(TelemetryDrainDisplay.run([DRAIN_ID, '--target-org', testOrg.username])).rejects.toThrow(
-      'The Salesforce Heroku API proxy rejected the request: bad proxy_url',
+      'The Salesforce Elastic Compute API proxy rejected the request: bad proxy_url',
     );
   });
 
@@ -285,7 +285,7 @@ describe('compute display telemetry-drain', () => {
     requestStub.mockRejectedValue(new Error('socket hang up'));
 
     await expect(TelemetryDrainDisplay.run([DRAIN_ID, '--target-org', testOrg.username])).rejects.toThrow(
-      "Couldn't reach the Heroku Platform API through Salesforce: socket hang up",
+      "Couldn't reach the Elastic Compute service through Salesforce: socket hang up",
     );
   });
 

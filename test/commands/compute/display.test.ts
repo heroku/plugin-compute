@@ -122,13 +122,13 @@ describe('compute display', () => {
     expect(output).not.toContain('External Service');
   });
 
-  it('always renders the Heroku App section, verbose or not', async () => {
+  it('always renders the Runtime section, verbose or not', async () => {
     resolveWith([activeRecord]);
 
     await Display.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username]);
 
     const headers = sfCommandStubs.styledHeader.getCalls().flatMap(c => c.args);
-    expect(headers).toContain('Heroku App');
+    expect(headers).toContain('Elastic Compute');
   });
 
   it('renders External Service, Current Build, and Latest Deployment sections under --verbose', async () => {
@@ -421,7 +421,7 @@ describe('compute display via the Heroku proxy', () => {
     });
   }
 
-  it('supplements the org-side result with the dyno formation and release, and renders both in the Heroku App table', async () => {
+  it('supplements the org-side result with the dyno formation and release, and renders both in the Elastic Compute table', async () => {
     stubProxyResponses(
       [{dyno_size: {id: 'sz1', name: 'Standard-1X'}, quantity: 2, type: 'web'}],
       [{version: 11}],
@@ -432,7 +432,7 @@ describe('compute display via the Heroku proxy', () => {
     expect(result.formation).toEqual([{dynoSize: 'Standard-1X', quantity: 2, type: 'web'}]);
     expect(result.release).toBe(11);
     const headers = sfCommandStubs.styledHeader.getCalls().flatMap(c => c.args);
-    expect(headers).toContain('Heroku App');
+    expect(headers).toContain('Elastic Compute');
 
     const tableCalls = sfCommandStubs.table.getCalls() as unknown as Array<{
       args: [{data: Array<{key: string; value: string}>}];
@@ -500,10 +500,10 @@ describe('compute display via the Heroku proxy', () => {
         .getCalls()
         .map(c => c.args[0] as string)
         .join('\n'),
-    ).toContain("Couldn't fetch app details from Heroku");
+    ).toContain("Couldn't fetch app details from Elastic Compute");
   });
 
-  it('still renders the Heroku App table (with a placeholder Formation row) when the formation is empty', async () => {
+  it('still renders the Elastic Compute table (with a placeholder Formation row) when the formation is empty', async () => {
     stubProxyResponses([], []);
 
     const result = await Display.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username]);
@@ -511,7 +511,7 @@ describe('compute display via the Heroku proxy', () => {
     expect(result.formation).toEqual([]);
     expect(result.release).toBeUndefined();
     const headers = sfCommandStubs.styledHeader.getCalls().flatMap(c => c.args);
-    expect(headers).toContain('Heroku App');
+    expect(headers).toContain('Elastic Compute');
   });
 
   it('warns and still returns the org-side result when the formation proxy call fails, without formation in the result', async () => {
@@ -533,7 +533,7 @@ describe('compute display via the Heroku proxy', () => {
         .getCalls()
         .map(c => c.args[0] as string)
         .join('\n'),
-    ).toContain("Couldn't fetch dyno formation from Heroku");
+    ).toContain("Couldn't fetch dyno formation from Elastic Compute");
   });
 
   it('warns and still returns the org-side result when the release proxy call fails, without release in the result', async () => {
@@ -555,7 +555,7 @@ describe('compute display via the Heroku proxy', () => {
         .getCalls()
         .map(c => c.args[0] as string)
         .join('\n'),
-    ).toContain("Couldn't fetch the latest release from Heroku");
+    ).toContain("Couldn't fetch the latest release from Elastic Compute");
   });
 
   it('drops the herokuApp, formation and release keys from --json output when all three proxy calls fail', async () => {

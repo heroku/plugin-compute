@@ -4,8 +4,8 @@ Print one or more of a compute app's config var values.
 
 # description
 
-Goes through the target org's Salesforce Connect API, which calls Heroku on
-your behalf. Pass a single key to print its bare value, or more than one to
+Goes through the target org's Salesforce Connect API, which reads the compute
+app's config on your behalf. Pass a single key to print its bare value, or more than one to
 print each as key: value. Fails if any requested key isn't currently set.
 
 # args.key.summary

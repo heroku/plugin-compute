@@ -2,8 +2,8 @@
 
 [![NPM](https://img.shields.io/npm/v/@heroku/plugin-compute.svg?label=@heroku/plugin-compute)](https://www.npmjs.com/package/@heroku/plugin-compute) [![Downloads/week](https://img.shields.io/npm/dw/@heroku/plugin-compute.svg)](https://npmjs.org/package/@heroku/plugin-compute) [![License](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](https://opensource.org/license/apache-2-0)
 
-`sf compute` -- the CLI for Salesforce Compute: generate, deploy, and operate
-org-resident custom app logic (built on Heroku) invocable from Apex/Flow via
+`sf compute` -- the CLI for Elastic Compute: generate, deploy, and operate
+org-resident custom app logic invocable from Apex/Flow via
 AppLink External Services.
 
 ## Learn about `sf` plugins
@@ -106,6 +106,6 @@ sf project retrieve start --metadata ComputeApp:<app-name> --target-org <org>
 <!-- commands -->
 # Command Topics
 
-* [`sf compute`](docs/compute.md) - Manage Salesforce Compute apps. (Beta)
+* [`sf compute`](docs/compute.md) - Manage Elastic Compute apps. (Beta)
 
 <!-- commandsstop -->

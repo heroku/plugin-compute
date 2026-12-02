@@ -13,7 +13,7 @@ it with Ctrl-C or the session ends on its own. For a one-time snapshot of the
 most recent lines, use compute get runtime-log.
 
 This is an org-mediated operation by --name (the app's DeveloperName) -- the
-org creates a log session with Heroku on your behalf and hands back a
+org creates a log session for the compute app on your behalf and hands back a
 short-lived, pre-authorized URL that the CLI reads from directly. It doesn't
 read from or require a local Salesforce DX project.
 

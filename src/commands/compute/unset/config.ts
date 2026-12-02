@@ -88,7 +88,7 @@ export default class ConfigUnset extends SfCommand<ComputeConfigUnsetResult> {
     const connection = flags['target-org'].getConnection(flags['api-version']);
     const appId = await resolveHerokuAppId(connection, name);
 
-    // Heroku's own PATCH is idempotent about unsetting a key that's already absent -- it
+    // The Elastic Compute PATCH is idempotent about unsetting a key that's already absent -- it
     // wouldn't error -- but the CLI UX wants a hard error for that case, so it's checked
     // client-side against a fresh fetch rather than relying on the PATCH to catch it.
     const configVars = await fetchComputeConfigVarsViaProxy(connection, {name, appId});
@@ -109,7 +109,7 @@ export default class ConfigUnset extends SfCommand<ComputeConfigUnsetResult> {
       throw error;
     }
 
-    // Heroku's own PATCH response carries no release number, so this is a second, independent
+    // The Elastic Compute PATCH response carries no release number, so this is a second, independent
     // call -- its failure is a best-effort miss (like display.ts's formation/release fetches),
     // not fatal to the config-unset operation the spinner already reported as done.
     let release: number | undefined;

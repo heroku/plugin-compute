@@ -32,6 +32,17 @@ We always recommend using the latest version of these commands bundled with the 
 sf plugins install @heroku/plugin-compute@x.y.z
 ```
 
+### Before you install
+
+- **Update `sf` first.** Run `sf update` so the CLI is current.
+- **If the install is blocked by a minimum release age**, npm's minimum release age setting can hold back a recently published version. Turn it off for this one command:
+
+  ```bash
+  NPM_CONFIG_MIN_RELEASE_AGE=0 sf plugins install @heroku/plugin-compute
+  ```
+
+- **Install the Compute build of the deploy-retrieve plugin** (`sf plugins install @salesforce/plugin-deploy-retrieve@compute`). The regular `sf project deploy start` doesn't know about `ComputeApp` metadata until you do. See [Migrating](#migrating-from-sf-compute-deploy-and-sf-compute-source-retrieve).
+
 ## Beta notice
 
 Elastic Compute is a beta service. The first time you run an `sf compute` command in an interactive terminal, the plugin prints the Beta services notice once. To skip it (for example in CI images that start with an empty cache), set `SF_COMPUTE_DISABLE_BETA_NOTICE=true`.
@@ -100,6 +111,8 @@ sf project deploy start --metadata ComputeApp:<app-name> --target-org <org>
 # replaces `sf compute source retrieve`
 sf project retrieve start --metadata ComputeApp:<app-name> --target-org <org>
 ```
+
+`sf project deploy validate` and `sf project deploy start --dry-run` only work for an app that has been deployed to the org at least once. For a brand-new app, run a real deploy first.
 
 ## Commands
 

@@ -41,12 +41,14 @@ export function formatConfigVarLines(configVars: Record<string, string>): string
   return keys.map(key => `${key}:${' '.repeat(width - key.length + 2)}${configVars[key]}`);
 }
 
-// AppLink's add-on injects HEROKU_APPLINK_TOKEN and HEROKU_APPLINK_API_URL, which the platform sets
-// rather than the user, so listings hide them (`get config <key>` is the deliberate way to read one).
-// Matching is by name prefix, so a user-set var with this prefix is masked too. This is the one
-// definition of "platform-injected" -- extend it here if more platform-set names appear.
-const PLATFORM_CONFIG_VAR_PREFIX = 'HEROKU_APPLINK_';
+// AppLink's add-on injects an access token and an API URL, named after the add-on attachment:
+// HEROKU_APPLINK_TOKEN and HEROKU_APPLINK_API_URL by default, or HEROKU_APPLINK_<NAME>_TOKEN and
+// _API_URL for an additional attachment. The platform sets them rather than the user, so listings
+// hide them (`get config <key>` is the deliberate way to read one). Matching the whole shape, not
+// just the prefix, keeps a var the user set themselves (e.g. HEROKU_APPLINK_DEBUG) visible. This is
+// the one definition of "platform-injected" -- extend it here if more platform-set names appear.
+const PLATFORM_CONFIG_VAR_PATTERN = /^HEROKU_APPLINK(?:_[A-Z0-9_]+)?_(?:TOKEN|API_URL)$/v;
 
 export function isPlatformConfigVar(key: string): boolean {
-  return key.startsWith(PLATFORM_CONFIG_VAR_PREFIX);
+  return PLATFORM_CONFIG_VAR_PATTERN.test(key);
 }

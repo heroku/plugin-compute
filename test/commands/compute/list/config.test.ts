@@ -126,6 +126,7 @@ describe('compute list config', () => {
   it('redacts platform-injected vars in both the printed lines and the returned JSON', async () => {
     requestStub.mockResolvedValue({
       HEROKU_APPLINK_API_URL: 'https://applink.example.com',
+      HEROKU_APPLINK_DEBUG: 'true',
       HEROKU_APPLINK_TOKEN: 'secret-token-value',
       LOG_LEVEL: 'info',
     });
@@ -134,6 +135,7 @@ describe('compute list config', () => {
 
     expect(result.configVars).toEqual({
       HEROKU_APPLINK_API_URL: REDACTED,
+      HEROKU_APPLINK_DEBUG: 'true',
       HEROKU_APPLINK_TOKEN: REDACTED,
       LOG_LEVEL: 'info',
     });

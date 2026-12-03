@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+import {SfdcUrl} from '@salesforce/core';
+
 import {
   buildDashboardUrl,
   DASHBOARD_PATH,
@@ -47,6 +49,12 @@ describe('computeDashboardUrl', () => {
       expect(toLightningOrigin(input)).toBe(expected);
     });
 
+    it('preserves scheme and port for hosts core handles (empty infix)', () => {
+      expect(toLightningOrigin('http://mydomain.my.salesforce.com:6109')).toBe(
+        new SfdcUrl('http://mydomain.my.salesforce.com:6109').toLightningDomain(),
+      );
+    });
+
     it('delegates non-my.salesforce.com hosts to @salesforce/core', () => {
       expect(toLightningOrigin('https://acme.my.salesforce.mil')).toBe('https://acme.lightning.crmforce.mil');
     });
@@ -60,21 +68,21 @@ describe('computeDashboardUrl', () => {
     });
 
     it('appends /apps/<id> with an app id, with no double slashes', () => {
-      const url = buildDashboardUrl('https://mydomain.my.salesforce.com/', {herokuAppId: 'a1b2c3d4-0000-1111-2222-333344445555'});
+      const url = buildDashboardUrl('https://mydomain.my.salesforce.com/', {developerName: 'BtUiDel1'});
       expect(url).toBe(
-        'https://mydomain.lightning.force.com/lwr/application/heroku-compute_for_salesforce_dashboard/apps/a1b2c3d4-0000-1111-2222-333344445555',
+        'https://mydomain.lightning.force.com/lwr/application/heroku-compute_for_salesforce_dashboard/apps/BtUiDel1',
       );
       expect(url.slice('https://'.length)).not.toContain('//');
     });
 
     it('uses the orgfarm Lightning host', () => {
-      expect(buildDashboardUrl('https://orgfarm-1.test1.my.pc-rnd.salesforce.com', {herokuAppId: 'id1'})).toBe(
-        `https://orgfarm-1.test1.lightning.pc-rnd.force.com${DASHBOARD_PATH}/apps/id1`,
+      expect(buildDashboardUrl('https://orgfarm-1.test1.my.pc-rnd.salesforce.com', {developerName: 'App1'})).toBe(
+        `https://orgfarm-1.test1.lightning.pc-rnd.force.com${DASHBOARD_PATH}/apps/App1`,
       );
     });
 
-    it.each(['..', '.', 'a/b', 'a?b', '', 'a b'])('rejects the Heroku app id %j', id => {
-      expect(() => buildDashboardUrl('https://d.my.salesforce.com', {herokuAppId: id})).toThrow(/app identifier/v);
+    it.each(['..', '.', 'a/b', 'a?b', '', 'a b', '1abc', 'a-b'])('rejects the developer name %j', id => {
+      expect(() => buildDashboardUrl('https://d.my.salesforce.com', {developerName: id})).toThrow(/can't be used/v);
     });
   });
 
@@ -105,27 +113,27 @@ describe('computeDashboardUrl', () => {
     const lightning = `https://mydomain.lightning.force.com${DASHBOARD_PATH}`;
 
     it('appends a path to the app page', () => {
-      expect(buildDashboardUrl(org, {herokuAppId: 'id1', route: '/logs'})).toBe(`${lightning}/apps/id1/logs`);
+      expect(buildDashboardUrl(org, {developerName: 'App1', route: '/logs'})).toBe(`${lightning}/apps/App1/logs`);
     });
 
     it('normalizes a missing leading slash', () => {
-      expect(buildDashboardUrl(org, {herokuAppId: 'id1', route: 'resources'})).toBe(`${lightning}/apps/id1/resources`);
+      expect(buildDashboardUrl(org, {developerName: 'App1', route: 'resources'})).toBe(`${lightning}/apps/App1/resources`);
       expect(normalizeDashboardRoute('/resources')).toBe('/resources');
     });
 
     it('keeps query string and fragment', () => {
-      expect(buildDashboardUrl(org, {herokuAppId: 'id1', route: '/logs?tail=1&x=a%20b#top'})).toBe(
-        `${lightning}/apps/id1/logs?tail=1&x=a%20b#top`,
+      expect(buildDashboardUrl(org, {developerName: 'App1', route: '/logs?tail=1&x=a%20b#top'})).toBe(
+        `${lightning}/apps/App1/logs?tail=1&x=a%20b#top`,
       );
     });
 
     it('allows .. that stays inside the base', () => {
-      expect(joinDashboardRoute(`${lightning}/apps/id1`, '/a/../b')).toBe(`${lightning}/apps/id1/b`);
+      expect(joinDashboardRoute(`${lightning}/apps/App1`, '/a/../b')).toBe(`${lightning}/apps/App1/b`);
     });
 
     it('survives the frontdoor flow (relative path + startURL rewrite)', () => {
-      const url = buildDashboardUrl(org, {herokuAppId: 'id1', route: '/logs?tail=1#top'});
-      expect(toRelativePath(url)).toBe(`${DASHBOARD_PATH}/apps/id1/logs?tail=1`);
+      const url = buildDashboardUrl(org, {developerName: 'App1', route: '/logs?tail=1#top'});
+      expect(toRelativePath(url)).toBe(`${DASHBOARD_PATH}/apps/App1/logs?tail=1`);
       const fd = new URL(withStartUrl('https://mydomain.my.salesforce.com/secur/frontdoor.jsp?otp=T', url));
       expect(fd.searchParams.get('startURL')).toBe(url);
     });
@@ -149,7 +157,7 @@ describe('computeDashboardUrl', () => {
       ['encoded ..', '/%2e%2e/%2e%2e/other'],
       ['encoded ..  mixed', '/.%2e/other'],
     ])('rejects %s', (_label, path) => {
-      expect(() => buildDashboardUrl(org, {herokuAppId: 'id1', route: path})).toThrow(/dashboard route/v);
+      expect(() => buildDashboardUrl(org, {developerName: 'App1', route: path})).toThrow(/dashboard route/v);
     });
 
     it('normalizeDashboardRoute throws an SfError with actions', () => {
@@ -184,7 +192,7 @@ describe('computeDashboardUrl', () => {
   });
 
   describe('route edge cases', () => {
-    const base = 'https://x.lightning.force.com/b/apps/id1';
+    const base = 'https://x.lightning.force.com/b/apps/App1';
 
     it.each([
       ['?x=1', `${base}?x=1`],

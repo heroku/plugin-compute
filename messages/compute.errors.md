@@ -216,13 +216,13 @@ The dashboard route "%s" is not valid.
 - Use a route within the Compute Dashboard only (no scheme or host). Omit the leading slash, for example resources or resources?x=1, so shells like Git Bash don't rewrite it.
 - Don't use backslashes, control characters, or .. segments that climb out of the dashboard.
 
-# error.invalidHerokuAppId
+# error.invalidDeveloperName
 
-The Heroku app identifier "%s" isn't valid.
+The compute app name "%s" can't be used in a dashboard URL.
 
-# error.invalidHerokuAppId.actions
+# error.invalidDeveloperName.actions
 
-- Check Setup in the org for outstanding compute app errors, then run the command again later.
+- Check that the app's DeveloperName contains only letters, digits, and underscores.
 - If the problem persists, contact Salesforce Support.
 
 # error.invalidDashboardRouteDrivePath

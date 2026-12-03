@@ -16,7 +16,6 @@
 
 import {Messages, SfdcUrl} from '@salesforce/core';
 
-import {HEROKU_APP_ID_PATTERN} from './computeQuery.js';
 import {PLUGIN_NAME} from './plugin-name.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
@@ -27,20 +26,22 @@ const messages = Messages.loadMessages(PLUGIN_NAME, 'compute.errors');
 // (https://<mydomain>.my.salesforce.com) answers "Page doesn't exist" for them.
 export const DASHBOARD_PATH = '/lwr/application/heroku-compute_for_salesforce_dashboard';
 
-// <label(s)>.my.<optional infix like "pc-rnd.">salesforce.com -- covers production, sandbox
-// (x.sandbox.my.salesforce.com) and orgfarm (x.test1.my.pc-rnd.salesforce.com) hosts. URL
-// hostnames are already lowercased, so no 'i' flag is needed.
+// <label(s)>.my.<infix>salesforce.com. URL hostnames are already lowercased, so no 'i' flag is
+// needed. A non-empty infix (e.g. "pc-rnd.") identifies an orgfarm host, the only shape
+// SfdcUrl.toLightningDomain() gets wrong (see toLightningOrigin).
 const MY_DOMAIN_HOST = /^(?<prefix>.+?)\.my\.(?<infix>(?:[a-z0-9\-]+\.)*)salesforce\.com$/v;
 
-// Converts an org instanceUrl (My Domain) to its Lightning origin. SfdcUrl.toLightningDomain()
-// from @salesforce/core is correct for the standard shapes but collapses multi-label orgfarm
-// hosts (x.test1.my.pc-rnd.salesforce.com -> x.lightning.force.com, which does not resolve; the
-// real host is x.test1.lightning.pc-rnd.force.com). So: handle the my.<infix>salesforce.com family
-// here, and delegate everything else (gov/mil, alternative, CN domains) to core.
+// Converts an org instanceUrl (My Domain) to its Lightning origin by delegating to
+// SfdcUrl.toLightningDomain() from @salesforce/core, which preserves scheme and port and handles
+// production, sandbox, gov/mil, alternative and CN domains. The one exception is orgfarm hosts
+// (x.test1.my.pc-rnd.salesforce.com): core collapses them to x.lightning.force.com, which does not
+// resolve; the real host is x.test1.lightning.pc-rnd.force.com. Only those (non-empty infix) are
+// rebuilt here.
+// TODO: drop the orgfarm override once @salesforce/core's toLightningDomain() handles these hosts.
 export function toLightningOrigin(instanceUrl: string): string {
   const {hostname, origin} = new URL(instanceUrl);
   const match = MY_DOMAIN_HOST.exec(hostname);
-  if (match?.groups) {
+  if (match?.groups?.infix) {
     return `https://${match.groups.prefix}.lightning.${match.groups.infix}force.com`;
   }
 
@@ -105,21 +106,24 @@ export function validateDashboardRoute(route: string): void {
   joinDashboardRoute('https://placeholder.invalid/base', route);
 }
 
-// No app -> dashboard home. With an app (Heroku app id; the route accepts it) -> that app's page,
+// The dashboard's /apps/<segment> is the app's DeveloperName (letters, digits, underscores). Keeps
+// '.'/'..' and any URL-significant character from forming the segment.
+const DEVELOPER_NAME_SEGMENT = /^[A-Za-z]\w*$/v;
+
+// No app -> dashboard home. With an app (its DeveloperName) -> that app's page,
 // plus an optional route (see normalizeDashboardRoute). A route is only meaningful with an app.
-export function buildDashboardUrl(instanceUrl: string, app?: {herokuAppId: string; route?: string}): string {
+export function buildDashboardUrl(instanceUrl: string, app?: {developerName: string; route?: string}): string {
   const base = `${toLightningOrigin(instanceUrl)}${DASHBOARD_PATH}`;
   if (!app) {
     return base;
   }
 
-  // Heroku app ids are alphanumerics and hyphens; this also keeps '.'/'..' from forming the segment.
-  if (!HEROKU_APP_ID_PATTERN.test(app.herokuAppId)) {
-    throw messages.createError('error.invalidHerokuAppId', [app.herokuAppId]);
+  if (!DEVELOPER_NAME_SEGMENT.test(app.developerName)) {
+    throw messages.createError('error.invalidDeveloperName', [app.developerName]);
   }
 
-  // The id is pattern-validated above (letters, digits, hyphens), so it needs no URL encoding.
-  const appUrl = `${base}/apps/${app.herokuAppId}`;
+  // Pattern-validated above (letters, digits, underscores), so it needs no URL encoding.
+  const appUrl = `${base}/apps/${app.developerName}`;
   return app.route === undefined ? appUrl : joinDashboardRoute(appUrl, app.route);
 }
 

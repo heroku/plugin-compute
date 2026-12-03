@@ -5,9 +5,6 @@
     "ComputeOpenAppResult": {
       "type": "object",
       "properties": {
-        "appId": {
-          "type": "string"
-        },
         "appName": {
           "type": "string"
         },

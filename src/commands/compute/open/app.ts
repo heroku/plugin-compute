@@ -26,29 +26,30 @@ import {
   validateDashboardRoute,
   withStartUrl,
 } from '../../../shared/computeDashboardUrl.js';
-import {queryComputeApp, requireHerokuAppId} from '../../../shared/computeQuery.js';
+import {queryComputeAppDeveloperName} from '../../../shared/computeQuery.js';
 import {PLUGIN_NAME} from '../../../shared/plugin-name.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages(PLUGIN_NAME, 'compute.open.app');
 
+// Same switch `sf org open` honors: no browser exists to launch in a container.
+function isContainerMode(): boolean {
+  return ['SF_CONTAINER_MODE', 'SFDX_CONTAINER_MODE'].some(name => {
+    const value = process.env[name];
+    return value !== undefined && value !== '' && value !== 'false' && value !== '0';
+  });
+}
+
 const BROWSERS = ['chrome', 'edge', 'firefox'] as const;
 
 // url is always the plain dashboard URL on the Lightning domain -- never the single-use
-// frontdoor URL, so it is safe to log, share, and emit under --json.
+// frontdoor URL, so it is safe to log, share, and emit under --json. It carries no login token:
+// opening it directly works only in a browser already signed in to the org.
 export type ComputeOpenAppResult = {
-  appId?: string;
   appName?: string;
   orgId: string;
   url: string;
 };
-
-// Defense in depth: Node spawn errors don't normally include argv, but some launchers do echo
-// their arguments, and argv holds the single-use frontdoor URL (session token). Never surface
-// that in a warning: replace any frontdoor URL fragment before showing the message.
-function redactFrontdoor(message: string): string {
-  return message.replaceAll(/\S*frontdoor\.jsp\S*/gv, '<frontdoor URL redacted>').replaceAll(/otp=\S*/gv, 'otp=<redacted>');
-}
 
 export default class OpenApp extends SfCommand<ComputeOpenAppResult> {
   public static readonly args = {
@@ -104,26 +105,20 @@ export default class OpenApp extends SfCommand<ComputeOpenAppResult> {
     }
 
     const connection = org.getConnection(flags['api-version']);
-    let appId: string | undefined;
-    if (appName !== undefined) {
-      const record = await queryComputeApp(connection, appName);
-      appId = requireHerokuAppId(record, appName);
-    }
+    // The dashboard's /apps/<segment> is the app's DeveloperName. The query also confirms the app
+    // exists in this org (and resolves a namespace-qualified --name to its DeveloperName).
+    const developerName = appName === undefined ? undefined : await queryComputeAppDeveloperName(connection, appName);
 
     const url = buildDashboardUrl(
       connection.instanceUrl,
-      appId === undefined ? undefined : {herokuAppId: appId, route: args.route},
+      developerName === undefined ? undefined : {developerName, route: args.route},
     );
-    const result: ComputeOpenAppResult = {
-      url, orgId: org.getOrgId(), appName, appId,
-    };
+    const result: ComputeOpenAppResult = {url, orgId: org.getOrgId(), appName};
 
-    // --json and --url-only never mint a frontdoor token and never launch a browser.
-    if (flags['url-only'] || this.jsonEnabled()) {
-      if (!this.jsonEnabled()) {
-        this.log(url);
-      }
-
+    // --url-only prints the plain URL and never mints a frontdoor token. Container mode has no
+    // browser to launch, so it behaves the same way (as `sf org open` does).
+    if (flags['url-only'] || isContainerMode()) {
+      this.log(url);
       return result;
     }
 
@@ -136,12 +131,15 @@ export default class OpenApp extends SfCommand<ComputeOpenAppResult> {
     }
 
     try {
-      const subprocess = await open(frontdoor, flags.browser ? {app: {name: apps[flags.browser]}} : {});
-      subprocess.once('error', (error: Error) => {
-        this.warn(messages.getMessage('warning.browserLaunchFailed', [redactFrontdoor(error.message), url]));
+      const subprocess = await open(frontdoor, {wait: false, ...(flags.browser && {app: {name: apps[flags.browser]}})});
+      subprocess.once('error', () => {
+        // The command has already returned; surface the failure and make the process exit non-zero.
+        this.warn(messages.getMessage('warning.browserLaunchFailed', [url]));
+        process.exitCode = 1;
       });
-    } catch (error) {
-      this.warn(messages.getMessage('warning.browserLaunchFailed', [redactFrontdoor((error as Error).message), url]));
+    } catch {
+      this.warn(messages.getMessage('warning.browserLaunchFailed', [url]));
+      throw messages.createError('error.browserLaunchFailed', [url]);
     }
 
     return result;

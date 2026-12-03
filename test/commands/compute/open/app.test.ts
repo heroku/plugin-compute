@@ -85,23 +85,22 @@ describe('compute open app', () => {
 
     const result = await OpenApp.run(['--name', 'CreditScoringApp', '--target-org', testOrg.username]);
 
-    const url = `${home}/apps/aaaa1111-bbbb-2222-cccc-333344445555`;
+    const url = `${home}/apps/CreditScoringApp`;
     expect(result).toEqual({
-      appId: 'aaaa1111-bbbb-2222-cccc-333344445555',
       appName: 'CreditScoringApp',
       orgId: testOrg.orgId,
       url,
     });
     expect(toolingQueryStub.mock.calls[0][0] as string).toContain("WHERE DeveloperName = 'CreditScoringApp'");
     expect(frontdoorStub).toHaveBeenCalledWith(
-      '/lwr/application/heroku-compute_for_salesforce_dashboard/apps/aaaa1111-bbbb-2222-cccc-333344445555',
+      '/lwr/application/heroku-compute_for_salesforce_dashboard/apps/CreditScoringApp',
     );
     expect(openMock).toHaveBeenCalledTimes(1);
     const launched = new URL(openMock.mock.calls[0][0]);
     expect(launched.origin).toBe('https://mydomain.my.salesforce.com');
     expect(launched.searchParams.get('startURL')).toBe(url);
     expect(launched.searchParams.get('otp')).toBe('TOKEN');
-    expect(openMock.mock.calls[0][1]).toEqual({});
+    expect(openMock.mock.calls[0][1]).toEqual({wait: false});
     // The session token never reaches the user-visible log or result.
     const logged = sfCommandStubs.log.getCalls().flatMap(c => c.args).join('\n');
     expect(logged).not.toContain('TOKEN');
@@ -113,14 +112,13 @@ describe('compute open app', () => {
 
     await OpenApp.run(['-n', 'CreditScoringApp', '-o', testOrg.username, '-b', 'firefox']);
 
-    expect(openMock.mock.calls[0][1]).toEqual({app: {name: apps.firefox}});
+    expect(openMock.mock.calls[0][1]).toEqual({wait: false, app: {name: apps.firefox}});
   });
 
   it('opens the dashboard home with no --name and makes no query', async () => {
     const result = await OpenApp.run(['--target-org', testOrg.username]);
 
     expect(result.url).toBe(home);
-    expect(result.appId).toBeUndefined();
     expect(result.appName).toBeUndefined();
     expect(toolingQueryStub).not.toHaveBeenCalled();
     expect(frontdoorStub).toHaveBeenCalledWith('/lwr/application/heroku-compute_for_salesforce_dashboard');
@@ -131,7 +129,7 @@ describe('compute open app', () => {
     resolveWith([record]);
     vi.stubEnv('COMPUTE_APP_NAME', 'CreditScoringApp');
     const result = await OpenApp.run(['--target-org', testOrg.username, '--url-only']);
-    expect(result.url).toBe(`${home}/apps/aaaa1111-bbbb-2222-cccc-333344445555`);
+    expect(result.url).toBe(`${home}/apps/CreditScoringApp`);
     expect(result.appName).toBe('CreditScoringApp');
     expect(toolingQueryStub.mock.calls[0][0] as string).toContain("WHERE DeveloperName = 'CreditScoringApp'");
   });
@@ -144,26 +142,38 @@ describe('compute open app', () => {
     expect(openMock).not.toHaveBeenCalled();
     expect(frontdoorStub).not.toHaveBeenCalled();
     const logged = sfCommandStubs.log.getCalls().flatMap(c => c.args).join('\n');
-    expect(logged).toContain(`${home}/apps/aaaa1111-bbbb-2222-cccc-333344445555`);
+    expect(logged).toContain(`${home}/apps/CreditScoringApp`);
     expect(logged).not.toContain('frontdoor');
   });
 
-  it('--json does not launch a browser or mint a frontdoor', async () => {
+  it('--json launches the browser like `sf org open --json` and returns the plain URL', async () => {
     const result = await OpenApp.run(['--target-org', testOrg.username, '--json']);
 
     expect(result.url).toBe(home);
-    expect(openMock).not.toHaveBeenCalled();
-    expect(frontdoorStub).not.toHaveBeenCalled();
+    expect(openMock).toHaveBeenCalledTimes(1);
+    expect(frontdoorStub).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(result)).not.toContain('TOKEN');
   });
 
-  it('warns with the URL (and does not fail) when the browser cannot be launched', async () => {
-    openMock.mockRejectedValue(new Error('no xdg-open'));
+  it.each(['SF_CONTAINER_MODE', 'SFDX_CONTAINER_MODE'])('%s skips the launch and prints the URL', async name => {
+    vi.stubEnv(name, 'true');
 
     const result = await OpenApp.run(['--target-org', testOrg.username]);
 
     expect(result.url).toBe(home);
+    expect(openMock).not.toHaveBeenCalled();
+    expect(frontdoorStub).not.toHaveBeenCalled();
+    expect(sfCommandStubs.log.getCalls().flatMap(c => c.args).join('\n')).toContain(home);
+  });
+
+  it('warns with the URL and fails (non-zero) when the browser cannot be launched', async () => {
+    openMock.mockRejectedValue(new Error('no xdg-open'));
+
+    await expect(OpenApp.run(['--target-org', testOrg.username])).rejects.toMatchObject({
+      name: 'BrowserLaunchFailedError',
+    });
     const warned = sfCommandStubs.warn.getCalls().map(c => (c.args[0] as string)).join('\n');
-    expect(warned).toContain('no xdg-open');
+    expect(warned).not.toContain('no xdg-open');
     expect(warned).toContain(home);
   });
 
@@ -176,15 +186,16 @@ describe('compute open app', () => {
     expect(openMock).not.toHaveBeenCalled();
   });
 
-  it('throws when the app has no Heroku app id yet', async () => {
+  it.each([[[]], [['--url-only']]])('throws, without launching, when the app has no runtime app id yet %j', async extra => {
     resolveWith([{...record, ExternalAppIdentifier: null}]);
 
-    const error = await OpenApp.run(['--name', 'CreditScoringApp', '--target-org', testOrg.username]).catch(
+    const error = await OpenApp.run(['--name', 'CreditScoringApp', '--target-org', testOrg.username, ...extra]).catch(
       (error_: unknown) => error_ as SfError,
     );
     expect(error).toMatchObject({name: 'HerokuAppIdentifierUnavailableError'});
     expect((error as SfError).actions?.length).toBeGreaterThan(0);
     expect(openMock).not.toHaveBeenCalled();
+    expect(frontdoorStub).not.toHaveBeenCalled();
   });
 
   it('rejects an invalid --name before querying', async () => {
@@ -199,10 +210,10 @@ describe('compute open app', () => {
 
     const result = await OpenApp.run(['/logs?tail=1', '--name', 'CreditScoringApp', '--target-org', testOrg.username]);
 
-    const url = `${home}/apps/aaaa1111-bbbb-2222-cccc-333344445555/logs?tail=1`;
+    const url = `${home}/apps/CreditScoringApp/logs?tail=1`;
     expect(result.url).toBe(url);
     expect(frontdoorStub).toHaveBeenCalledWith(
-      '/lwr/application/heroku-compute_for_salesforce_dashboard/apps/aaaa1111-bbbb-2222-cccc-333344445555/logs?tail=1',
+      '/lwr/application/heroku-compute_for_salesforce_dashboard/apps/CreditScoringApp/logs?tail=1',
     );
     expect(new URL(openMock.mock.calls[0][0]).searchParams.get('startURL')).toBe(url);
   });
@@ -212,7 +223,7 @@ describe('compute open app', () => {
 
     const result = await OpenApp.run(['resources', '--name', 'CreditScoringApp', '--target-org', testOrg.username, '--url-only']);
 
-    expect(result.url).toBe(`${home}/apps/aaaa1111-bbbb-2222-cccc-333344445555/resources`);
+    expect(result.url).toBe(`${home}/apps/CreditScoringApp/resources`);
   });
 
   it('rejects a ROUTE with no app name, before any query or browser launch', async () => {
@@ -228,8 +239,7 @@ describe('compute open app', () => {
     resolveWith([record]);
     const result = await OpenApp.run(['/foo', '--name', 'CreditScoringApp', '--target-org', testOrg.username, '--json']);
 
-    expect(result.url).toBe(`${home}/apps/aaaa1111-bbbb-2222-cccc-333344445555/foo`);
-    expect(openMock).not.toHaveBeenCalled();
+    expect(result.url).toBe(`${home}/apps/CreditScoringApp/foo`);
   });
 
   it.each(['https://evil.example', '//evil.example', '/../x'])(
@@ -251,41 +261,25 @@ describe('compute open app', () => {
     expect(openMock).not.toHaveBeenCalled();
   });
 
-  it('warns with the plain URL, without throwing, when the launched process later emits an error', async () => {
+  it('warns with the plain URL and sets a non-zero exit code when the launched process later emits an error', async () => {
     // eslint-disable-next-line unicorn/prefer-event-target -- mirrors the Node ChildProcess returned by open
     const subprocess = new EventEmitter();
     openMock.mockResolvedValue(subprocess as never);
+    const previous = process.exitCode;
 
-    const result = await OpenApp.run(['--target-org', testOrg.username]);
-    expect(result.url).toBe(home);
-    expect(sfCommandStubs.warn.called).toBe(false);
+    try {
+      const result = await OpenApp.run(['--target-org', testOrg.username]);
+      expect(result.url).toBe(home);
+      expect(sfCommandStubs.warn.called).toBe(false);
 
-    expect(() => subprocess.emit('error', new Error('spawn xdg-open ENOENT'))).not.toThrow();
-    const warned = sfCommandStubs.warn.getCalls().map(c => c.args[0] as string).join('\n');
-    expect(warned).toContain('spawn xdg-open ENOENT');
-    expect(warned).toContain(home);
-  });
-
-  it.each(['sync', 'async'])('never leaks the frontdoor URL in a %s launch-failure warning', async mode => {
-    const echoed = 'spawn failed: xdg-open https://mydomain.my.salesforce.com/secur/frontdoor.jsp?otp=TOKEN&startURL=x';
-    if (mode === 'sync') {
-      openMock.mockRejectedValue(new Error(echoed));
-    } else {
-      // eslint-disable-next-line unicorn/prefer-event-target -- mirrors the Node ChildProcess returned by open
-      const subprocess = new EventEmitter();
-      openMock.mockResolvedValue(subprocess as never);
-      await OpenApp.run(['--target-org', testOrg.username]);
-      subprocess.emit('error', new Error(echoed));
+      expect(() => subprocess.emit('error', new Error('spawn xdg-open ENOENT'))).not.toThrow();
+      const warned = sfCommandStubs.warn.getCalls().map(c => c.args[0] as string).join('\n');
+      expect(warned).not.toContain('spawn xdg-open ENOENT');
+      expect(warned).toContain(home);
+      expect(process.exitCode).toBe(1);
+    } finally {
+      process.exitCode = previous;
     }
-
-    if (mode === 'sync') {
-      await OpenApp.run(['--target-org', testOrg.username]);
-    }
-
-    const warned = sfCommandStubs.warn.getCalls().map(c => c.args[0] as string).join('\n');
-    expect(warned).toContain(home);
-    expect(warned).not.toContain('otp=TOKEN');
-    expect(warned).not.toContain('frontdoor.jsp');
   });
 
   it('fails with the plain URL and actions when the frontdoor cannot be minted, and never launches', async () => {
@@ -312,7 +306,7 @@ describe('compute open app', () => {
 
     const result = await OpenApp.run(['--target-org', testOrg.username, 'resources']);
 
-    expect(result.url).toBe(`${home}/apps/aaaa1111-bbbb-2222-cccc-333344445555/resources`);
+    expect(result.url).toBe(`${home}/apps/CreditScoringApp/resources`);
   });
 
   it('opens the home with no query when COMPUTE_APP_NAME is empty', async () => {
@@ -333,20 +327,6 @@ describe('compute open app', () => {
     expect(toolingQueryStub).not.toHaveBeenCalled();
   });
 
-  it.each(['..', 'a/b'])('rejects a malformed Heroku app id %j, also with --url-only', async id => {
-    resolveWith([{...record, ExternalAppIdentifier: id}]);
-
-    for (const extra of [[], ['--url-only']]) {
-      // eslint-disable-next-line no-await-in-loop
-      await expect(
-        OpenApp.run(['--name', 'CreditScoringApp', '--target-org', testOrg.username, ...extra]),
-      ).rejects.toMatchObject({name: 'InvalidHerokuAppIdError'});
-    }
-
-    expect(openMock).not.toHaveBeenCalled();
-    expect(frontdoorStub).not.toHaveBeenCalled();
-  });
-
   it('fails to parse --browser together with --url-only without calling frontdoor or open', async () => {
     await expect(
       OpenApp.run(['--target-org', testOrg.username, '--browser', 'chrome', '--url-only']),
@@ -358,7 +338,7 @@ describe('compute open app', () => {
   it.each(['chrome', 'edge', 'firefox'] as const)('maps --browser %s to the open package app name', async browser => {
     await OpenApp.run(['--target-org', testOrg.username, '--browser', browser]);
 
-    expect(openMock.mock.calls[0][1]).toEqual({app: {name: apps[browser]}});
+    expect(openMock.mock.calls[0][1]).toEqual({wait: false, app: {name: apps[browser]}});
   });
 
   it.each([
@@ -370,6 +350,6 @@ describe('compute open app', () => {
 
     const result = await OpenApp.run(['--name', 'CreditScoringApp', '--target-org', testOrg.username, '--url-only', route]);
 
-    expect(result.url).toBe(`${home}/apps/aaaa1111-bbbb-2222-cccc-333344445555${suffix}`);
+    expect(result.url).toBe(`${home}/apps/CreditScoringApp${suffix}`);
   });
 });

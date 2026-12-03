@@ -98,20 +98,21 @@ function escapeSoqlLiteral(value: string): string {
   return value.replaceAll('\\', '\\\\').replaceAll('\'', String.raw`\'`);
 }
 
+// Shared single-record lookup by --name for queryComputeApp and queryComputeAppDeveloperName.
 // Accepts a bare DeveloperName or a namespace-qualified <namespace>__<developerName> value; the
 // latter adds a Namespace filter so it only matches an app deployed under that namespace, since
 // DeveloperName alone isn't unique across namespaces.
-export async function queryComputeApp(connection: Connection, name: string): Promise<ComputeAppRecord> {
+async function singleAppQuery<T extends Record<string, unknown>>(connection: Connection, name: string, fields: string): Promise<T> {
   // parseName's NAME_PATTERN/NAMESPACE_PATTERN (letters/digits/underscore, anchored, no quotes or
   // spaces) are the injection guard for the two interpolations below -- escapeSoqlLiteral is
   // belt-and-suspenders in case either pattern is ever loosened, not the primary defense.
   const {namespace, developerName} = parseName(name);
   const namespaceFilter = namespace === undefined ? '' : ` AND Namespace = '${escapeSoqlLiteral(namespace)}'`;
-  const soql = `SELECT ${SOQL_FIELDS} FROM PlatformComputeApp WHERE DeveloperName = '${escapeSoqlLiteral(
+  const soql = `SELECT ${fields} FROM PlatformComputeApp WHERE DeveloperName = '${escapeSoqlLiteral(
     developerName,
   )}'${namespaceFilter}`;
   try {
-    return await connection.singleRecordQuery<ComputeAppRecord>(soql, {tooling: true});
+    return await connection.singleRecordQuery<T>(soql, {tooling: true});
   } catch (error) {
     if (error instanceof Error && error.name === SINGLE_RECORD_QUERY_NO_RECORDS) {
       throw messages.createError('error.appNotFoundInOrg', [name], [name], error);
@@ -128,6 +129,27 @@ export async function queryComputeApp(connection: Connection, name: string): Pro
       error instanceof Error ? error : undefined,
     );
   }
+}
+
+export async function queryComputeApp(connection: Connection, name: string): Promise<ComputeAppRecord> {
+  return singleAppQuery<ComputeAppRecord>(connection, name, SOQL_FIELDS);
+}
+
+// Narrow variant for callers that only need the canonical DeveloperName (the Compute Dashboard's
+// /apps/<segment>) and confirmation the app is registered with the compute runtime. Selects just
+// DeveloperName and ExternalAppIdentifier. The dashboard has no page for an app without a runtime
+// app id yet (it shows "app unavailable"), so that case is an error rather than a dead link.
+export async function queryComputeAppDeveloperName(connection: Connection, name: string): Promise<string> {
+  const record = await singleAppQuery<{DeveloperName: string; ExternalAppIdentifier?: null | string}>(
+    connection,
+    name,
+    'DeveloperName, ExternalAppIdentifier',
+  );
+  if (!record.ExternalAppIdentifier) {
+    throw messages.createError('error.herokuAppIdentifierUnavailable', [name]);
+  }
+
+  return record.DeveloperName;
 }
 
 // No --name filter -- lists every PlatformComputeApp in the org. autoFetchQuery auto-paginates

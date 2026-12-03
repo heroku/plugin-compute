@@ -62,22 +62,23 @@ nothing to fix at this layer.
   scoped `sf project deploy start` command.
 - **`sf compute open app` (design notes).**
   - *Domain:* the Compute Dashboard is an LWR site
-    (`/lwr/application/heroku-compute_for_salesforce_dashboard[/apps/<heroku-app-id>]`).
+    (`/lwr/application/heroku-compute_for_salesforce_dashboard[/apps/<DeveloperName>]`; the segment is the app's DeveloperName, resolved by a narrow tooling query that also requires `ExternalAppIdentifier`: no runtime app id means no dashboard page, so the command errors instead of opening an "app unavailable" page).
     LWR routes 404 on the My Domain host (`*.my.salesforce.com`, `*.my.pc-rnd.salesforce.com`)
     and only work on the Lightning host (`*.lightning.force.com`; orgfarm:
     `*.test1.lightning.pc-rnd.force.com`). `@salesforce/core`'s `SfdcUrl.toLightningDomain()`
     is wrong for orgfarm hosts (yields `<org>.lightning.force.com`, which doesn't resolve), so
-    `src/shared/computeDashboardUrl.ts` handles the `my.<infix>salesforce.com` family itself
-    and delegates other shapes to core.
+    `src/shared/computeDashboardUrl.ts` delegates to core first and overrides only hosts with a
+    non-empty `my.<infix>.salesforce.com` infix (orgfarm). TODO: drop the override once core is fixed.
   - *Frontdoor / `--url-only`:* `Org.getFrontDoorUrl()` (`singleaccess`) rejects an absolute
     `redirect_uri` (`Invalid_Param`) and returns a My Domain frontdoor, so the command mints it
     with the relative path and rewrites `startURL` to the absolute Lightning URL (verified:
-    frontdoor chains through `/secur/contentDoor` to the Lightning host). `--url-only` and
-    `--json` print/return the *plain* URL (never the single-use frontdoor token, which would
-    leak into logs/CI/--json) and never launch a browser; this deliberately differs from
-    `sf org open --url-only`, which prints the frontdoor URL. `--browser` is exclusive with
-    `--url-only` (as in `sf org open`). The frontdoor URL is passed in the launcher's argv, same
-    as `sf org open` (accepted risk); launch-failure warnings redact it.
+    frontdoor chains through `/secur/contentDoor` to the Lightning host). `--url-only` prints the *plain* URL
+    (never the single-use frontdoor token) and does not launch; so does container mode
+    (`SF_CONTAINER_MODE`/`SFDX_CONTAINER_MODE`). `--json` now launches the browser like
+    `sf org open --json` (reversal of the earlier "never launch" decision, per PR #97 review) and
+    returns the plain URL. A failed launch warns with the URL and exits non-zero. `--browser` is
+    exclusive with `--url-only`. The frontdoor URL is passed in the launcher's argv, same as
+    `sf org open` (accepted risk); `open` is called with `wait: false`.
   - *Flags/env:* `--name`/`-n` is defined like `display`'s (including `env: COMPUTE_APP_NAME`),
     so with that env var set a bare `open app` targets that app, same as sibling commands. No
     cwd-name fallback: with neither flag nor env var, it opens the dashboard home (no query).
@@ -87,11 +88,11 @@ nothing to fix at this layer.
     leading `/` (normalized to one); schemes/hosts, `//`, backslashes, control chars, empty and
     `..` escaping the base are rejected; query/fragment allowed; no route allowlist (routes
     change; the base path may move to a vanity URL). Validated before any query or browser
-    launch. The Heroku app id must match `HEROKU_APP_ID_PATTERN` so `.`/`..` can't form the
-    `/apps/<id>` segment.
+    launch. The DeveloperName must match the identifier grammar so `.`/`..` can't form the
+    `/apps/<name>` segment.
   - *Known limitations:* legacy instance hosts (e.g. `na1.salesforce.com`) map to a Lightning host
-    that may not resolve; `--browser` is ignored with `--json`; a non-zero launcher exit is not
-    detected; very long routes can exceed OS command-line limits.
+    that may not resolve; a non-zero launcher exit is not
+    detected (only spawn failures); very long routes can exceed OS command-line limits.
 - **`sf compute list` has no `--verbose` flag** and always shows exactly 4
   columns (`name`, `masterLabel`, `status`, `statusReason`). Decision:
   "if the customer wants more details, they should use the display

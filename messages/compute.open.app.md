@@ -6,7 +6,9 @@ Open the Compute Dashboard for an org or one of its compute apps in a browser.
 
 Opens the Compute Dashboard in your browser, signed in to the target org. With no --name, opens the dashboard home; with --name (or COMPUTE_APP_NAME), opens that app's page. The URL is always built on the org's Lightning domain, which is the only domain that serves the dashboard.
 
-An optional ROUTE argument is appended to the app's page URL. It requires an app, may omit the leading /, and may include a query string and fragment, but must be a route only (no scheme or host). Use --url-only to print the plain dashboard URL (no session token) instead of launching a browser; with --json, no browser is launched either.
+An optional ROUTE argument is appended to the app's page URL. It requires an app, may omit the leading /, and may include a query string and fragment, but must be a route only (no scheme or host). Use --url-only to print the plain dashboard URL instead of launching a browser. With --json, the browser is still launched (as with "sf org open --json") and the result contains the plain URL. In a container (SF_CONTAINER_MODE), no browser is launched and the URL is printed.
+
+The printed URL has no login token, so open it in a browser that is already signed in to the org. To open the dashboard home when COMPUTE_APP_NAME is set, clear it for the command: COMPUTE_APP_NAME= sf compute open app.
 
 # args.route.summary
 
@@ -22,7 +24,7 @@ Browser to open the dashboard in. Defaults to your system's default browser.
 
 # flags.url-only.summary
 
-Print the dashboard URL without opening a browser.
+Print the dashboard URL (it has no login token; open it in a browser already signed in to the org) without opening a browser.
 
 # error.routeRequiresName
 
@@ -46,9 +48,13 @@ Couldn't create a signed-in link for the Compute Dashboard (%s). The dashboard U
 
 Opening the Compute Dashboard: %s
 
+# error.browserLaunchFailed
+
+Couldn't launch a browser. Open this URL manually: %s
+
 # warning.browserLaunchFailed
 
-Couldn't launch a browser (%s). Open this URL manually: %s
+Couldn't launch a browser. Open this URL manually: %s
 
 # examples
 
@@ -66,7 +72,7 @@ Couldn't launch a browser (%s). Open this URL manually: %s
 
 - Open a route that includes a query string (name taken from the COMPUTE_APP_NAME environment variable):
 
-  $ COMPUTE_APP_NAME=CreditRatingScorer <%= config.bin %> <%= command.id %> --target-org my-org "resources?tab=logs"
+  COMPUTE_APP_NAME=CreditRatingScorer <%= config.bin %> <%= command.id %> --target-org my-org "resources?tab=logs"
 
 - Open the dashboard in Firefox:
 

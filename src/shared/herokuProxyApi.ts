@@ -18,6 +18,7 @@ import {type Connection, Messages, type SfError} from '@salesforce/core';
 
 import type {components} from '../generated/heroku-platform-api.js';
 
+import {createClassifiedError} from './computeErrorHints.js';
 import {resolveComputeApiVersion} from './metadataApiVersion.js';
 import {PLUGIN_NAME} from './plugin-name.js';
 
@@ -138,7 +139,7 @@ function throwHerokuProxyComputeError(err: unknown, name: string | undefined, no
     throw messages.createError('error.herokuRequestRejected', [err.message]);
   }
 
-  throw messages.createError('error.herokuApiRequestFailed', [err instanceof Error ? err.message : String(err)]);
+  throw createClassifiedError('error.herokuApiRequestFailed', err);
 }
 
 // Fields are optional because the runtime's App schema marks them all optional, so a missing one renders
@@ -219,7 +220,7 @@ export async function scaleComputeFormationViaProxy(
     throwHerokuProxyComputeError(
       error,
       params.name,
-      messages.createError('error.herokuFormationNotFound', [params.name, params.processType]),
+      messages.createError('error.herokuFormationNotFound', [params.name, params.processType], [params.name]),
     );
   }
 }

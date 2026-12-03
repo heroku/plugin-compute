@@ -33,8 +33,17 @@ Couldn't reach the Salesforce Connect API: %s
 
 # error.connectApiRequestFailed.actions
 
-- Confirm the target org has compute apps enabled and that you have the DeployCompute or ManageCompute permission.
+- Confirm the target org has compute apps enabled.
 - Run the command again; if it still fails, check Setup for outstanding compute app errors.
+
+# error.connectApiRequestFailed.permission.actions
+
+- Ask your Salesforce admin to grant you the Develop Compute permission (PermissionsDevelopCompute), then run the command again.
+
+# error.connectApiRequestFailed.apiVersion.actions
+
+- Use API version 68.0 or later (remove --api-version, or pass a higher one).
+- Confirm the target org has compute apps enabled.
 
 # error.metadataDeployFailed
 
@@ -51,8 +60,8 @@ No compute app named %s was found in the org. It may not have been deployed yet,
 
 # error.appNotFoundInOrg.actions
 
-- Run sf plugins install @salesforce/plugin-deploy-retrieve@compute.
-- From your Salesforce DX project, run sf project deploy start --metadata ComputeApp:%s --target-org <org>.
+- Run sf compute list --target-org <org> to see the compute apps deployed to that org.
+- From your Salesforce DX project, run sf project deploy start --metadata ComputeApp:%s --target-org <org>. If that command doesn't recognize ComputeApp, first run sf plugins install @salesforce/plugin-deploy-retrieve@compute.
 - Check that the app's directory name matches the DeveloperName used when it was deployed.
 
 # error.ambiguousName
@@ -69,8 +78,17 @@ Couldn't query compute app details: %s
 
 # error.queryFailed.actions
 
-- Confirm the target org has compute apps enabled and that you have the DeployCompute or ManageCompute permission.
+- Confirm the target org has compute apps enabled.
 - Run the command again; if it still fails, check Setup for outstanding compute app errors.
+
+# error.queryFailed.permission.actions
+
+- Ask your Salesforce admin to grant you the Develop Compute permission (PermissionsDevelopCompute), then run the command again.
+
+# error.queryFailed.apiVersion.actions
+
+- Use API version 68.0 or later (remove --api-version, or pass a higher one).
+- Confirm the target org has compute apps enabled.
 
 # error.buildOutputFetchFailed
 
@@ -78,8 +96,16 @@ Couldn't fetch build output: %s
 
 # error.buildOutputFetchFailed.actions
 
-- Confirm the target org has compute apps enabled and that you have the DeployCompute or ManageCompute permission.
 - Run the command again; if it still fails, check Setup for outstanding compute app errors.
+
+# error.buildOutputFetchFailed.permission.actions
+
+- Ask your Salesforce admin to grant you the Develop Compute permission (PermissionsDevelopCompute), then run the command again.
+
+# error.buildOutputFetchFailed.apiVersion.actions
+
+- Use API version 68.0 or later (remove --api-version, or pass a higher one).
+- Confirm the target org has compute apps enabled.
 
 # error.logStreamFailed
 
@@ -115,7 +141,16 @@ Couldn't reach the Elastic Compute service through Salesforce: %s
 # error.herokuApiRequestFailed.actions
 
 - Wait a few minutes, then run the command again. If it still fails, check Setup for outstanding compute app errors or contact Salesforce Support.
-- Confirm the target org has compute apps enabled and that you have the DeployCompute or ManageCompute permission.
+- Confirm the target org has compute apps enabled.
+
+# error.herokuApiRequestFailed.permission.actions
+
+- Ask your Salesforce admin to grant you the Develop Compute permission (PermissionsDevelopCompute), then run the command again.
+
+# error.herokuApiRequestFailed.apiVersion.actions
+
+- Use API version 68.0 or later (remove --api-version, or pass a higher one).
+- Confirm the target org has compute apps enabled.
 
 # error.herokuProxyRequestFailed
 
@@ -142,8 +177,7 @@ Elastic Compute didn't find app %s or its %s process type.
 
 # error.herokuFormationNotFound.actions
 
-- Confirm the process type is correct.
-- Run the command again; if it still fails, check Setup for outstanding compute app errors.
+- Run sf compute display --name %s --target-org <org> to see the app's process types, then pass one of them.
 
 # error.herokuAppIdentifierUnavailable
 
@@ -191,6 +225,14 @@ The %s starter source download is invalid: %s.
 
 The telemetry signal "%s" isn't valid. Use a comma-separated list drawn from: %s.
 
+# error.invalidSignalAllCombined
+
+The telemetry signal "all" can't be combined with other signals (you passed "%s").
+
+# error.invalidSignalAllCombined.actions
+
+- Pass "all" on its own for every signal, or list specific signals such as traces,metrics,logs.
+
 # error.invalidSignal.actions
 
 - Pass one or more of traces, metrics, logs (comma-separated), or "all" on its own for every signal.
@@ -218,3 +260,7 @@ Elastic Compute didn't find a telemetry drain with ID %s.
 # error.telemetryDrainNotFound.actions
 
 - Confirm the telemetry drain ID is correct; it may have already been removed.
+
+# error.unexpectedArgument.actions
+
+- This command takes flags, not positional values. For example: sf compute scale --process-type web --quantity 2 --name <app> --target-org <org>

@@ -17,6 +17,7 @@
 import {type Connection, Messages} from '@salesforce/core';
 
 import {parseName} from './computeApp.js';
+import {createClassifiedError} from './computeErrorHints.js';
 import {PLUGIN_NAME} from './plugin-name.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
@@ -121,12 +122,7 @@ export async function queryComputeApp(connection: Connection, name: string): Pro
       throw messages.createError('error.ambiguousName', [name], [], error);
     }
 
-    throw messages.createError(
-      'error.queryFailed',
-      [error instanceof Error ? error.message : String(error)],
-      [],
-      error instanceof Error ? error : undefined,
-    );
+    throw createClassifiedError('error.queryFailed', error);
   }
 }
 
@@ -140,12 +136,7 @@ export async function listComputeApps(connection: Connection): Promise<ComputeAp
     const result = await connection.autoFetchQuery(soql, {tooling: true});
     return result.records as unknown as ComputeAppRecord[];
   } catch (error) {
-    throw messages.createError(
-      'error.queryFailed',
-      [error instanceof Error ? error.message : String(error)],
-      [],
-      error instanceof Error ? error : undefined,
-    );
+    throw createClassifiedError('error.queryFailed', error);
   }
 }
 

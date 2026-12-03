@@ -16,6 +16,7 @@
 
 import {Messages} from '@salesforce/core';
 
+import {createClassifiedError} from './computeErrorHints.js';
 import {PLUGIN_NAME} from './plugin-name.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
@@ -197,7 +198,7 @@ export async function fetchBuildOutputStream(outputStreamUrl: string): Promise<s
 
     return await response.text();
   } catch (error) {
-    throw messages.createError('error.buildOutputFetchFailed', [(error as Error).message]);
+    throw createClassifiedError('error.buildOutputFetchFailed', error);
   }
 }
 

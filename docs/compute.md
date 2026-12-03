@@ -484,8 +484,9 @@ DESCRIPTION
   with HEROKU_APPLINK_ are shown as <redacted>. Goes through the target org's
   Salesforce Connect API, which reads the compute app's config on your behalf.
 
-  Use sf compute get config <KEY> to read a redacted value, sf compute set config
-  to add or change vars, or sf compute unset config to remove them.
+  Use sf compute get config <KEY> to print one or more of a compute app's config
+  var values, sf compute set config to add or change vars, or sf compute unset
+  config to remove them.
 
 EXAMPLES
   List all config vars for a compute app:

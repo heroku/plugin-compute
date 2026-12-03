@@ -28,6 +28,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 
 import ConfigSet from '../../../../src/commands/compute/set/config.js';
+import {REDACTED} from '../../../../src/shared/computeRedaction.js';
 
 // Decode the real Heroku target URL out of the proxy_url query param -- mirrors
 // herokuProxyRequest's proxyUrl construction in herokuProxyApi.ts (see config.test.ts/scale.test.ts).
@@ -269,6 +270,27 @@ describe('compute set config', () => {
 
     expect(error).toBeDefined();
     expect(error?.message).toBe('"FOO_BAR" is not a valid KEY=VALUE pair. Use FOO_BAR=value.');
+
+    expect(findConfigVarsCall(requestStub)).toBeUndefined();
+  });
+
+  it('rejects the <redacted> placeholder from list config, without calling the Heroku proxy', async () => {
+    let error: Error | undefined;
+    try {
+      await ConfigSet.run([
+        'STRIPE_KEY=sk_live_xyz789',
+        `HEROKU_APPLINK_TOKEN=${REDACTED}`,
+        '--name',
+        'CreditRatingScorer',
+        '--target-org',
+        testOrg.username,
+      ]);
+    } catch (error_) {
+      error = error_ as Error;
+    }
+
+    expect(error).toBeDefined();
+    expect(error?.message).toContain('"HEROKU_APPLINK_TOKEN" can\'t be set to <redacted>');
 
     expect(findConfigVarsCall(requestStub)).toBeUndefined();
   });

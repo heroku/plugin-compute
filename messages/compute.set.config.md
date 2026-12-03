@@ -47,3 +47,11 @@ Specify at least one config var, for example `STRIPE_KEY=sk_live_...`.
 # error.configSetInvalidPair.actions
 
 - Add an = and a value, for example KEY=value.
+
+# error.configSetRedactedValue
+
+"%s" can't be set to <redacted>. That's the placeholder `list config` shows in place of a hidden value, not the real value.
+
+# error.configSetRedactedValue.actions
+
+- Run sf compute get config %s to read the real value, then set it again.

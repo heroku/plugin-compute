@@ -28,6 +28,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 
 import ConfigList from '../../../../src/commands/compute/list/config.js';
+import {REDACTED} from '../../../../src/shared/computeRedaction.js';
 
 // Decode the real Heroku target URL out of the proxy_url query param -- mirrors
 // herokuProxyRequest's proxyUrl construction in herokuProxyApi.ts.
@@ -132,8 +133,8 @@ describe('compute list config', () => {
     const result = await ConfigList.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username]);
 
     expect(result.configVars).toEqual({
-      HEROKU_APPLINK_API_URL: '<redacted>',
-      HEROKU_APPLINK_TOKEN: '<redacted>',
+      HEROKU_APPLINK_API_URL: REDACTED,
+      HEROKU_APPLINK_TOKEN: REDACTED,
       LOG_LEVEL: 'info',
     });
     const printed = sfCommandStubs.log.args.flat().join('\n');

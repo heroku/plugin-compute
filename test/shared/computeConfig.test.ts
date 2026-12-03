@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import {formatConfigVarLines, maskPlatformConfigVars, requireConfigVar} from '../../src/shared/computeConfig.js';
+import {formatConfigVarLines, isPlatformConfigVar, requireConfigVar} from '../../src/shared/computeConfig.js';
 
 describe('computeConfig.requireConfigVar', () => {
   it('returns the value when the key exists', () => {
@@ -66,10 +66,11 @@ describe('computeConfig.formatConfigVarLines', () => {
   });
 });
 
-describe('maskPlatformConfigVars', () => {
-  it('redacts HEROKU_APPLINK_* values and leaves user-set values untouched', () => {
-    expect(
-      maskPlatformConfigVars({HEROKU_APPLINK_TOKEN: 'abc', LOG_LEVEL: 'info', MY_HEROKU_APPLINK_X: 'keep'}),
-    ).toEqual({HEROKU_APPLINK_TOKEN: '<redacted>', LOG_LEVEL: 'info', MY_HEROKU_APPLINK_X: 'keep'});
+describe('isPlatformConfigVar', () => {
+  it('matches names starting with HEROKU_APPLINK_ and nothing else', () => {
+    expect(isPlatformConfigVar('HEROKU_APPLINK_TOKEN')).toBe(true);
+    expect(isPlatformConfigVar('HEROKU_APPLINK_API_URL')).toBe(true);
+    expect(isPlatformConfigVar('LOG_LEVEL')).toBe(false);
+    expect(isPlatformConfigVar('MY_HEROKU_APPLINK_X')).toBe(false);
   });
 });

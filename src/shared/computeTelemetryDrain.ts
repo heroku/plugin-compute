@@ -19,6 +19,7 @@ import {Messages} from '@salesforce/core';
 import type {components} from '../generated/heroku-platform-api.js';
 import type {TelemetryExporterType, TelemetrySignal} from './herokuProxyApi.js';
 
+import {REDACTED} from './computeRedaction.js';
 import {PLUGIN_NAME} from './plugin-name.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
@@ -30,7 +31,6 @@ const DASH = '-';
 
 // Exporter headers routinely carry credentials, so both human and JSON output mask every value.
 // Mask a copy to preserve credentials in API requests and the caller's drain object.
-const REDACTED = '<redacted>';
 
 export function maskHeaderValues(headers: Record<string, string>): Record<string, string> {
   return Object.fromEntries(Object.keys(headers).map(key => [key, REDACTED]));

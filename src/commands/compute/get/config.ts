@@ -84,10 +84,10 @@ export default class ConfigGet extends SfCommand<ComputeConfigGetResult> {
     const appId = await resolveHerokuAppId(connection, name);
     const configVars = await fetchComputeConfigVarsViaProxy(connection, {name, appId});
 
-    const values: Record<string, string> = {};
-    for (const key of keys) {
-      values[key] = requireConfigVar(configVars, name, key);
-    }
+    // fromEntries (not `values[key] = ...`) so a var named `__proto__` isn't silently dropped.
+    const values: Record<string, string> = Object.fromEntries(
+      keys.map(key => [key, requireConfigVar(configVars, name, key)]),
+    );
 
     if (keys.length === 1) {
       this.log(values[keys[0]]);

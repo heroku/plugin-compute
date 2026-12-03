@@ -67,10 +67,12 @@ export default class ConfigList extends SfCommand<ComputeConfigResult> {
     const appId = await resolveHerokuAppId(connection, name);
     const fetched = await fetchComputeConfigVarsViaProxy(connection, {name, appId});
 
-    const configVars: Record<string, string> = {};
-    for (const key of Object.keys(fetched).toSorted()) {
-      configVars[key] = isPlatformConfigVar(key) ? REDACTED : fetched[key];
-    }
+    // fromEntries (not `configVars[key] = ...`) so a var named `__proto__` isn't silently dropped.
+    const configVars: Record<string, string> = Object.fromEntries(
+      Object.keys(fetched)
+        .toSorted()
+        .map(key => [key, isPlatformConfigVar(key) ? REDACTED : fetched[key]]),
+    );
 
     this.styledHeader(`${name} Config Vars`);
     for (const line of formatConfigVarLines(configVars)) {

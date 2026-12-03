@@ -5,6 +5,18 @@ don't use two consecutive underscores. For a namespace-qualified name
 (<namespace>\_\_<developerName>), both parts must independently follow those rules, and the
 namespace must be 15 characters or fewer.
 
+# error.nameTooLong
+
+The name "%s" is too long. A compute app's name can be at most %s characters (not counting a namespace).
+
+# error.outputDirOutsideProject
+
+The output directory %s is outside the current project (%s). Choose a directory inside the project.
+
+# error.outputDirNotDirectory
+
+The output directory %s exists but isn't a directory. Choose a different --output-dir.
+
 # error.cannotResolveAppName
 
 Couldn't determine which compute app to use.

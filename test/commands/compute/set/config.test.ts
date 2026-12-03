@@ -153,6 +153,22 @@ describe('compute set config', () => {
     expect(releasesCall, 'expected a GET proxied to Heroku releases').toBeDefined();
   });
 
+  it('sends a var named __proto__ instead of silently dropping it', async () => {
+    const result = await ConfigSet.run([
+      '__proto__=1',
+      'A=1',
+      '--name',
+      'CreditRatingScorer',
+      '--target-org',
+      testOrg.username,
+    ]);
+
+    const patchCall = findConfigVarsCall(requestStub, 'PATCH');
+    expect(Object.keys(JSON.parse((patchCall![0] as {body: string}).body) as object)).toEqual(['__proto__', 'A']);
+    expect(Object.keys(result.configVars)).toEqual(['__proto__', 'A']);
+    expect(sfCommandStubs.log.args.flat()).toEqual(['__proto__=1', 'A=1']);
+  });
+
   it('echoes only the vars just set, in the order typed, not the full response map', async () => {
     const result = await ConfigSet.run([
       'STRIPE_KEY=sk_live_xyz789',

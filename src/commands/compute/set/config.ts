@@ -83,9 +83,11 @@ export default class ConfigSet extends SfCommand<ComputeConfigSetResult> {
       throw messages.createError('error.configSetNoPairsSpecified');
     }
 
-    // Plain-object insertion order both dedupes a key set twice in one invocation (last value
-    // wins, at its first-occurrence position) and gives the echo below the order the user typed.
-    const updates: Record<string, string> = {};
+    // A Map's insertion order both dedupes a key set twice in one invocation (last value wins, at
+    // its first-occurrence position) and gives the echo below the order the user typed. It is
+    // converted with Object.fromEntries because assigning `updates['__proto__'] = value` on a plain
+    // object silently drops the key, while fromEntries defines it as an own property.
+    const pairs = new Map<string, string>();
     for (const token of tokens) {
       const match = PAIR_PATTERN.exec(token);
       if (!match) {
@@ -99,8 +101,10 @@ export default class ConfigSet extends SfCommand<ComputeConfigSetResult> {
         throw messages.createError('error.configSetRedactedValue', [key, key]);
       }
 
-      updates[key] = value;
+      pairs.set(key, value);
     }
+
+    const updates: Record<string, string> = Object.fromEntries(pairs);
 
     // No existence check first, unlike get/unset -- set is also how a brand-new config var gets
     // created, so a nonexistent key here isn't an error, it's the normal creation path.
@@ -126,7 +130,7 @@ export default class ConfigSet extends SfCommand<ComputeConfigSetResult> {
 
     this.spinner.stop(release === undefined ? 'done' : `done, v${release}`);
 
-    for (const [key, value] of Object.entries(updates)) {
+    for (const [key, value] of pairs) {
       this.log(`${key}=${value}`);
     }
 

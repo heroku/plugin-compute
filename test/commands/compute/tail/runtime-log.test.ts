@@ -361,6 +361,40 @@ describe('compute tail runtime-log', () => {
       expectInheritedRestored();
     });
 
+    it.each([
+      ['SIGTERM', 143],
+      ['SIGHUP', 129],
+    ] as const)('stops quietly with exit code %s -> %i on that signal', async (signal, code) => {
+      const before = process.listeners(signal);
+      resolveWith([deployedRecord]);
+      fetchStub.mockImplementation(async (_url: unknown, init?: RequestInit) => {
+        const body = new ReadableStream<Uint8Array>({
+          start(controller) {
+            init?.signal?.addEventListener('abort', () => {
+              controller.error(new Error('aborted'));
+            });
+          },
+        });
+        return new Response(body, {status: 200});
+      });
+
+      const running = TailRuntimeLog.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username]);
+      await vi.waitFor(
+        () => {
+          expect(fetchStub).toHaveBeenCalled();
+        },
+        {timeout: 10_000},
+      );
+
+      expect(() => process.emit(signal)).not.toThrow();
+      const result = await running;
+
+      expect(result).toStrictEqual({name: 'CreditRatingScorer'});
+      expect(process.exitCode).toBe(code);
+      // SfCommand._run() adds one listener per signal on every run and never removes it.
+      expect(process.listeners(signal)).toHaveLength(before.length + 1);
+    });
+
     it('restores the inherited SIGINT listeners and leaves exitCode alone when the stream ends naturally', async () => {
       resolveWith([deployedRecord]);
 

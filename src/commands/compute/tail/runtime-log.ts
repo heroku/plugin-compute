@@ -16,6 +16,7 @@
 
 import {Messages} from '@salesforce/core';
 import {Flags, SfCommand} from '@salesforce/sf-plugins-core';
+import {constants} from 'node:os';
 
 import {requireAppName, resolveComputeAppNameFromDir, validateName} from '../../../shared/computeApp.js';
 import {followFirLogSession} from '../../../shared/computeLogFollow.js';
@@ -26,6 +27,9 @@ import {PLUGIN_NAME} from '../../../shared/plugin-name.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages(PLUGIN_NAME, 'compute.tail.runtime-log');
+
+// Signals that should end the tail quietly, e.g. Ctrl-C, `kill`, or a closed terminal.
+const STOP_SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const;
 
 export type ComputeTailRuntimeLogResult = {
   name: string;
@@ -93,17 +97,22 @@ export default class TailRuntimeLog extends SfCommand<ComputeTailRuntimeLogResul
 
     this.info(messages.getMessage('info.tailStarting', [name]));
     const controller = new AbortController();
+    const stoppedBy: Array<(typeof STOP_SIGNALS)[number]> = [];
+    const onStopSignal = (signal: (typeof STOP_SIGNALS)[number]): void => {
+      stoppedBy.push(signal);
+      controller.abort();
+    };
 
     // SfCommand._run() registers SIGINT listeners that throw ExitError from inside the signal
     // event, ahead of any listener added here, so they would kill the process (exit 1, stack
-    // trace) before ours could abort the stream. Take over SIGINT for the stream's duration,
-    // deliberately displacing every inherited listener (under sf that is SfCommand's own) and
-    // restoring them afterwards.
-    const inherited = process.listeners('SIGINT');
-    process.removeAllListeners('SIGINT');
-    process.once('SIGINT', () => {
-      controller.abort();
-    });
+    // trace) before ours could abort the stream. Take over every stop signal for the stream's
+    // duration, deliberately displacing every inherited listener (under sf that is SfCommand's own)
+    // and restoring them afterwards.
+    const inherited = new Map(STOP_SIGNALS.map(signal => [signal, process.listeners(signal)]));
+    for (const signal of STOP_SIGNALS) {
+      process.removeAllListeners(signal);
+      process.once(signal, onStopSignal.bind(undefined, signal));
+    }
 
     let wasAborted: boolean;
     let lineCount = 0;
@@ -148,15 +157,18 @@ export default class TailRuntimeLog extends SfCommand<ComputeTailRuntimeLogResul
           : messages.getMessage('info.tailStreamEnded', [name]),
       );
     } finally {
-      process.removeAllListeners('SIGINT');
-      for (const listener of inherited) {
-        process.on('SIGINT', listener);
+      for (const [signal, listeners] of inherited) {
+        process.removeAllListeners(signal);
+        for (const listener of listeners) {
+          process.on(signal, listener);
+        }
       }
     }
 
-    // 130 = 128 + SIGINT. Set rather than thrown so the quiet stop still exits like an interrupt.
+    // 128 + signal number (130 for SIGINT). Set rather than thrown so the quiet stop still exits
+    // like the signal that caused it.
     if (wasAborted) {
-      process.exitCode = 130;
+      process.exitCode = 128 + constants.signals[stoppedBy[0] ?? 'SIGINT'];
     }
 
     return {name};

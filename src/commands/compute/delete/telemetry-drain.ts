@@ -60,6 +60,12 @@ export default class TelemetryDrainDelete extends SfCommand<ComputeTelemetryDrai
 
     // The prompt can't run under --json (stdout must stay valid JSON), so it's skipped there as well.
     if (!flags['no-prompt'] && !this.jsonEnabled()) {
+      // Without a terminal the prompt can't be answered; fail with the fix rather than hanging or
+      // exiting with the prompt library's bare status code.
+      if (!process.stdin.isTTY) {
+        throw messages.createError('error.confirmationRequired', [drainId]);
+      }
+
       const isConfirmed = await this.confirm({message: messages.getMessage('info.confirm', [drainId])});
       if (!isConfirmed) {
         this.log(messages.getMessage('info.aborted', [drainId]));

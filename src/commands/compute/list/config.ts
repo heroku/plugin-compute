@@ -18,7 +18,7 @@ import {Messages} from '@salesforce/core';
 import {Flags, SfCommand} from '@salesforce/sf-plugins-core';
 
 import {requireAppName, resolveComputeAppNameFromDir, validateName} from '../../../shared/computeApp.js';
-import {formatConfigVarLines} from '../../../shared/computeConfig.js';
+import {formatConfigVarLines, maskPlatformConfigVars} from '../../../shared/computeConfig.js';
 import {resolveHerokuAppId} from '../../../shared/computeQuery.js';
 import {fetchComputeConfigVarsViaProxy} from '../../../shared/herokuProxyApi.js';
 import {PLUGIN_NAME} from '../../../shared/plugin-name.js';
@@ -66,9 +66,10 @@ export default class ConfigList extends SfCommand<ComputeConfigResult> {
     const appId = await resolveHerokuAppId(connection, name);
     const fetched = await fetchComputeConfigVarsViaProxy(connection, {name, appId});
 
+    const masked = maskPlatformConfigVars(fetched);
     const configVars: Record<string, string> = {};
     for (const key of Object.keys(fetched).toSorted()) {
-      configVars[key] = fetched[key];
+      configVars[key] = masked[key];
     }
 
     this.styledHeader(`${name} Config Vars`);

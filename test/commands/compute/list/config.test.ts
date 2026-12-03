@@ -122,6 +122,26 @@ describe('compute list config', () => {
     );
   });
 
+  it('redacts platform-injected vars in both the printed lines and the returned JSON', async () => {
+    requestStub.mockResolvedValue({
+      HEROKU_APPLINK_API_URL: 'https://applink.example.com',
+      HEROKU_APPLINK_TOKEN: 'secret-token-value',
+      LOG_LEVEL: 'info',
+    });
+
+    const result = await ConfigList.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username]);
+
+    expect(result.configVars).toEqual({
+      HEROKU_APPLINK_API_URL: '<redacted>',
+      HEROKU_APPLINK_TOKEN: '<redacted>',
+      LOG_LEVEL: 'info',
+    });
+    const printed = sfCommandStubs.log.args.flat().join('\n');
+    expect(printed).not.toContain('secret-token-value');
+    expect(printed).not.toContain('applink.example.com');
+    expect(printed).toContain('LOG_LEVEL');
+  });
+
   it('prints only the header when there are no config vars', async () => {
     requestStub.mockResolvedValue({});
 

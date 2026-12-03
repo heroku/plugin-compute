@@ -40,3 +40,18 @@ export function formatConfigVarLines(configVars: Record<string, string>): string
   const width = Math.max(0, ...keys.map(key => key.length));
   return keys.map(key => `${key}:${' '.repeat(width - key.length + 2)}${configVars[key]}`);
 }
+
+// Platform-injected vars (the AppLink add-on's token and API URL) are credentials the user never set,
+// so listings hide them; `get config <key>` is the deliberate way to read one. The single prefix is the
+// one definition of "platform-injected" -- extend it here if more add-on-injected names appear.
+const PLATFORM_CONFIG_VAR_PREFIX = 'HEROKU_APPLINK_';
+export const REDACTED_CONFIG_VALUE = '<redacted>';
+
+export function maskPlatformConfigVars(configVars: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(configVars).map(([key, value]) => [
+      key,
+      key.startsWith(PLATFORM_CONFIG_VAR_PREFIX) ? REDACTED_CONFIG_VALUE : value,
+    ]),
+  );
+}

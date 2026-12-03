@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import {formatConfigVarLines, requireConfigVar} from '../../src/shared/computeConfig.js';
+import {formatConfigVarLines, maskPlatformConfigVars, requireConfigVar} from '../../src/shared/computeConfig.js';
 
 describe('computeConfig.requireConfigVar', () => {
   it('returns the value when the key exists', () => {
@@ -63,5 +63,13 @@ describe('computeConfig.formatConfigVarLines', () => {
 
   it('returns an empty array for an empty map', () => {
     expect(formatConfigVarLines({})).toEqual([]);
+  });
+});
+
+describe('maskPlatformConfigVars', () => {
+  it('redacts HEROKU_APPLINK_* values and leaves user-set values untouched', () => {
+    expect(
+      maskPlatformConfigVars({HEROKU_APPLINK_TOKEN: 'abc', LOG_LEVEL: 'info', MY_HEROKU_APPLINK_X: 'keep'}),
+    ).toEqual({HEROKU_APPLINK_TOKEN: '<redacted>', LOG_LEVEL: 'info', MY_HEROKU_APPLINK_X: 'keep'});
   });
 });

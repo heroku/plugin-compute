@@ -36,14 +36,14 @@ Couldn't reach the Salesforce Connect API: %s
 - Confirm the target org has compute apps enabled.
 - Run the command again; if it still fails, check Setup for outstanding compute app errors.
 
-# error.connectApiRequestFailed.permission.actions
-
-- Ask your Salesforce admin to grant you the Develop Compute permission (PermissionsDevelopCompute), then run the command again.
-
 # error.connectApiRequestFailed.apiVersion.actions
 
 - Use API version 68.0 or later (remove --api-version, or pass a higher one).
 - Confirm the target org has compute apps enabled.
+
+# error.permission.actions
+
+- Ask your Salesforce admin to grant you the Develop Compute permission (PermissionsDevelopCompute), then run the command again.
 
 # error.metadataDeployFailed
 
@@ -81,10 +81,6 @@ Couldn't query compute app details: %s
 - Confirm the target org has compute apps enabled.
 - Run the command again; if it still fails, check Setup for outstanding compute app errors.
 
-# error.queryFailed.permission.actions
-
-- Ask your Salesforce admin to grant you the Develop Compute permission (PermissionsDevelopCompute), then run the command again.
-
 # error.queryFailed.apiVersion.actions
 
 - Use API version 68.0 or later (remove --api-version, or pass a higher one).
@@ -96,16 +92,7 @@ Couldn't fetch build output: %s
 
 # error.buildOutputFetchFailed.actions
 
-- Run the command again; if it still fails, check Setup for outstanding compute app errors.
-
-# error.buildOutputFetchFailed.permission.actions
-
-- Ask your Salesforce admin to grant you the Develop Compute permission (PermissionsDevelopCompute), then run the command again.
-
-# error.buildOutputFetchFailed.apiVersion.actions
-
-- Use API version 68.0 or later (remove --api-version, or pass a higher one).
-- Confirm the target org has compute apps enabled.
+- Run the command again to get a fresh build output URL (the link expires after a short time); if it still fails, check Setup for outstanding compute app errors.
 
 # error.logStreamFailed
 
@@ -142,10 +129,6 @@ Couldn't reach the Elastic Compute service through Salesforce: %s
 
 - Wait a few minutes, then run the command again. If it still fails, check Setup for outstanding compute app errors or contact Salesforce Support.
 - Confirm the target org has compute apps enabled.
-
-# error.herokuApiRequestFailed.permission.actions
-
-- Ask your Salesforce admin to grant you the Develop Compute permission (PermissionsDevelopCompute), then run the command again.
 
 # error.herokuApiRequestFailed.apiVersion.actions
 

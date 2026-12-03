@@ -243,6 +243,17 @@ describe('compute get build-log', () => {
     );
   });
 
+  it('keeps the Salesforce error code on the proxy path so a permission failure gets the permission hint', async () => {
+    resolveWith([buildingRecord]);
+    // A proxy call that fails with a Salesforce permission code carrying no hint-worthy words in its message.
+    const denied = Object.assign(new Error('The request was refused'), {errorCode: 'INSUFFICIENT_ACCESS'});
+    requestStub.mockRejectedValue(denied);
+
+    await expect(BuildLog.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toMatchObject({
+      actions: [expect.stringContaining('Develop Compute') as string],
+    });
+  });
+
   it('wraps a failed content fetch of output_stream_url distinctly', async () => {
     resolveWith([succeededRecord]);
     fetchStub.mockRejectedValue(httpError(404));

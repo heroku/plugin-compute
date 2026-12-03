@@ -16,7 +16,6 @@
 
 import {Messages} from '@salesforce/core';
 
-import {createClassifiedError} from './computeErrorHints.js';
 import {proxyAwareFetch} from './computeFetch.js';
 import {PLUGIN_NAME} from './plugin-name.js';
 
@@ -199,7 +198,7 @@ export async function fetchBuildOutputStream(outputStreamUrl: string): Promise<s
 
     return await response.text();
   } catch (error) {
-    throw createClassifiedError('error.buildOutputFetchFailed', error);
+    throw messages.createError('error.buildOutputFetchFailed', [(error as Error).message]);
   }
 }
 

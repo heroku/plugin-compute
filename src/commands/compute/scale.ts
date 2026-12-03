@@ -91,14 +91,17 @@ export default class Scale extends SfCommand<ComputeScaleResult> {
   public static readonly summary = messages.getMessage('summary');
 
   // oclif's bare "Unexpected argument" gives no clue that `scale web=2` is a flag-only command.
-  protected async catch(error: Error & {exitCode?: number}): Promise<never> {
+  protected async catch(error: Error & {exitCode?: number; oclif?: {exit?: number}}): Promise<never> {
+    // oclif doesn't export its parser errors and gives them no stable `name`/`code`, so the message is
+    // the only discriminator (an instanceof check would also break across duplicate @oclif/core copies).
     if (error.message.startsWith('Unexpected argument')) {
+      // The parser error's exit code (2) is on `oclif.exit`, not `exitCode`; SfError would otherwise default to 1.
       return super.catch(
         new SfError(
           error.message,
           'UnexpectedArgumentError',
           errorMessages.getMessages('error.unexpectedArgument.actions'),
-          error.exitCode,
+          error.oclif?.exit ?? 2,
           error,
         ),
       );

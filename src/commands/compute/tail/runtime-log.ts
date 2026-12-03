@@ -28,8 +28,9 @@ import {PLUGIN_NAME} from '../../../shared/plugin-name.js';
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages(PLUGIN_NAME, 'compute.tail.runtime-log');
 
-// Signals that should end the tail quietly, e.g. Ctrl-C, `kill`, or a closed terminal.
-const STOP_SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const;
+// Signals that should end the tail quietly, e.g. Ctrl-C (Ctrl-Break on Windows), `kill`, or a closed
+// terminal. These are the ones SfCommand registers its own exit listeners for.
+const STOP_SIGNALS = ['SIGINT', 'SIGTERM', 'SIGBREAK', 'SIGHUP'] as const;
 
 export type ComputeTailRuntimeLogResult = {
   name: string;
@@ -151,11 +152,14 @@ export default class TailRuntimeLog extends SfCommand<ComputeTailRuntimeLogResul
         this.warn(messages.getMessage('warning.tailEndedWithoutOutput', [name]));
       }
 
-      this.info(
-        wasAborted
-          ? messages.getMessage('info.tailStopped', [name])
-          : messages.getMessage('info.tailStreamEnded', [name]),
-      );
+      // After SIGHUP the terminal is gone, so writing to it could fail (EIO/EPIPE) and divert the exit path.
+      if (!(wasAborted && stoppedBy[0] === 'SIGHUP')) {
+        this.info(
+          wasAborted
+            ? messages.getMessage('info.tailStopped', [name])
+            : messages.getMessage('info.tailStreamEnded', [name]),
+        );
+      }
     } finally {
       for (const [signal, listeners] of inherited) {
         process.removeAllListeners(signal);
@@ -166,9 +170,10 @@ export default class TailRuntimeLog extends SfCommand<ComputeTailRuntimeLogResul
     }
 
     // 128 + signal number (130 for SIGINT). Set rather than thrown so the quiet stop still exits
-    // like the signal that caused it.
+    // like the signal that caused it. SIGBREAK exists only on Windows; elsewhere it exits like SIGINT.
     if (wasAborted) {
-      process.exitCode = 128 + constants.signals[stoppedBy[0] ?? 'SIGINT'];
+      const {signals} = constants as {signals: Record<string, number | undefined>};
+      process.exitCode = 128 + (signals[stoppedBy[0] ?? 'SIGINT'] ?? constants.signals.SIGINT);
     }
 
     return {name};

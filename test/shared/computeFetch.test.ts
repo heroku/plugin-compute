@@ -22,10 +22,22 @@ import {
   vi,
 } from 'vitest';
 
-import {hasProxyEnv, proxyAwareFetch} from '../../src/shared/computeFetch.js';
+import {hasProxyEnv, proxyAwareFetch, resetProxyAgentForTests} from '../../src/shared/computeFetch.js';
+
+// The error proxyAwareFetch rejects with (or a stand-in error if it unexpectedly resolves).
+async function rejection(): Promise<Error> {
+  try {
+    await proxyAwareFetch('https://example.com/');
+  } catch (error) {
+    return error as Error;
+  }
+
+  return new Error('expected proxyAwareFetch to reject');
+}
 
 describe('computeFetch', () => {
   afterEach(() => {
+    resetProxyAgentForTests();
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
   });
@@ -61,5 +73,30 @@ describe('computeFetch', () => {
     await expect(proxyAwareFetch('https://example.com/')).rejects.toThrow();
 
     expect(stub).not.toHaveBeenCalled();
+  });
+
+  it('throws a clean error that omits a malformed proxy URL and its credentials', async () => {
+    vi.stubEnv('HTTPS_PROXY', 'http://user:p/ss@proxy:8080');
+
+    const error = await rejection();
+
+    expect(error.message).toContain('not a valid proxy URL');
+    expect(error.message).not.toContain('p/ss');
+    expect(error.message).not.toContain('user');
+    expect(error.cause).toBeUndefined();
+    expect(JSON.stringify(error, Object.getOwnPropertyNames(error))).not.toContain('p/ss');
+  });
+
+  it('keeps its proxy agent across calls and re-reads the proxy settings only after a reset', async () => {
+    vi.stubEnv('HTTPS_PROXY', 'http://127.0.0.1:9');
+    expect((await rejection()).message).not.toContain('not a valid proxy URL');
+
+    // The agent already exists, so the now-malformed setting is not read again...
+    vi.stubEnv('HTTPS_PROXY', 'http://user:p/ss@proxy:8080');
+    expect((await rejection()).message).not.toContain('not a valid proxy URL');
+
+    // ...until the agent is reset.
+    resetProxyAgentForTests();
+    expect((await rejection()).message).toContain('not a valid proxy URL');
   });
 });

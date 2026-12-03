@@ -34,14 +34,27 @@ sf plugins install @heroku/plugin-compute@x.y.z
 
 ### Before you install
 
-- **Update `sf` first.** Run `sf update` so the CLI is current.
-- **If the install is blocked by a minimum release age**, npm's minimum release age setting can hold back a recently published version. Turn it off for this one command:
+- **Update `sf` first.** Run `sf update` (or `npm update -g @salesforce/cli` if you installed `sf` with npm) so the CLI is current.
+- **If the install is blocked by a minimum release age**, npm's `min-release-age` setting can hold back a recently published version. It is an npm setting, so set it to `0` through npm's environment variable for this one command:
 
   ```bash
+  # bash / zsh
   NPM_CONFIG_MIN_RELEASE_AGE=0 sf plugins install @heroku/plugin-compute
   ```
 
-- **Install the Compute build of the deploy-retrieve plugin** (`sf plugins install @salesforce/plugin-deploy-retrieve@compute`). The regular `sf project deploy start` doesn't know about `ComputeApp` metadata until you do. See [Migrating](#migrating-from-sf-compute-deploy-and-sf-compute-source-retrieve).
+  ```powershell
+  # PowerShell
+  $env:NPM_CONFIG_MIN_RELEASE_AGE=0; sf plugins install @heroku/plugin-compute
+  ```
+
+  ```bat
+  :: cmd
+  set NPM_CONFIG_MIN_RELEASE_AGE=0 && sf plugins install @heroku/plugin-compute
+  ```
+
+  This bypasses a supply-chain guard that your organization may have set on purpose, so only use it if you trust the release.
+
+- **Install the Compute build of the deploy-retrieve plugin** so `sf project deploy start` recognizes `ComputeApp` metadata. See [Migrating](#migrating-from-sf-compute-deploy-and-sf-compute-source-retrieve) for the command.
 
 ## Beta notice
 

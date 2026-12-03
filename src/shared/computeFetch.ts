@@ -26,14 +26,38 @@ export function hasProxyEnv(env: NodeJS.ProcessEnv = process.env): boolean {
   return PROXY_VARS.some(name => (env[name] ?? '') !== '');
 }
 
-export const proxyAwareFetch: typeof fetch = async (input, init) => {
-  if (!hasProxyEnv()) {
-    return fetch(input, init);
+let proxyAgent: EnvHttpProxyAgent | undefined;
+
+// Built lazily and reused so every request shares one connection pool. The agent reads the proxy
+// environment once, when it is first created. A malformed proxy URL makes undici throw an error
+// whose fields can echo the URL (and any credentials in it), so the original error is dropped.
+function getProxyAgent(): EnvHttpProxyAgent {
+  if (proxyAgent === undefined) {
+    try {
+      proxyAgent = new EnvHttpProxyAgent();
+    } catch {
+      throw new Error('The HTTPS_PROXY/HTTP_PROXY environment variable is not a valid proxy URL. Check its value and try again.');
+    }
   }
 
-  const response = await undiciFetch(input as Parameters<typeof undiciFetch>[0], {
+  return proxyAgent;
+}
+
+// For tests that change the proxy environment between cases.
+export function resetProxyAgentForTests(): void {
+  proxyAgent = undefined;
+}
+
+export async function proxyAwareFetch(url: string | URL, init?: RequestInit): Promise<Response> {
+  if (!hasProxyEnv()) {
+    return fetch(url, init);
+  }
+
+  // The built-in and undici fetch share the same wire types, but their TypeScript declarations are
+  // distinct, so these casts only bridge that declaration gap; they change nothing at runtime.
+  const response = await undiciFetch(url, {
     ...(init as Parameters<typeof undiciFetch>[1]),
-    dispatcher: new EnvHttpProxyAgent(),
+    dispatcher: getProxyAgent(),
   });
   return response as unknown as Response;
-};
+}

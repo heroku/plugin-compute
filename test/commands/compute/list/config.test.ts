@@ -28,6 +28,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 
 import ConfigList from '../../../../src/commands/compute/list/config.js';
+import {REDACTED} from '../../../../src/shared/computeRedaction.js';
 
 // Decode the real Heroku target URL out of the proxy_url query param -- mirrors
 // herokuProxyRequest's proxyUrl construction in herokuProxyApi.ts.
@@ -120,6 +121,28 @@ describe('compute list config', () => {
     expect(proxyTarget((call![0] as {url: string}).url)).toBe(
       'https://api.heroku.com/apps/a1b2c3d4-heroku-app-id/config-vars',
     );
+  });
+
+  it('redacts platform-injected vars in both the printed lines and the returned JSON', async () => {
+    requestStub.mockResolvedValue({
+      HEROKU_APPLINK_API_URL: 'https://applink.example.com',
+      HEROKU_APPLINK_DEBUG: 'true',
+      HEROKU_APPLINK_TOKEN: 'secret-token-value',
+      LOG_LEVEL: 'info',
+    });
+
+    const result = await ConfigList.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username]);
+
+    expect(result.configVars).toEqual({
+      HEROKU_APPLINK_API_URL: REDACTED,
+      HEROKU_APPLINK_DEBUG: 'true',
+      HEROKU_APPLINK_TOKEN: REDACTED,
+      LOG_LEVEL: 'info',
+    });
+    const printed = sfCommandStubs.log.args.flat().join('\n');
+    expect(printed).not.toContain('secret-token-value');
+    expect(printed).not.toContain('applink.example.com');
+    expect(printed).toContain('LOG_LEVEL');
   });
 
   it('prints only the header when there are no config vars', async () => {

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import {formatConfigVarLines, requireConfigVar} from '../../src/shared/computeConfig.js';
+import {formatConfigVarLines, isPlatformConfigVar, requireConfigVar} from '../../src/shared/computeConfig.js';
 
 describe('computeConfig.requireConfigVar', () => {
   it('returns the value when the key exists', () => {
@@ -63,5 +63,23 @@ describe('computeConfig.formatConfigVarLines', () => {
 
   it('returns an empty array for an empty map', () => {
     expect(formatConfigVarLines({})).toEqual([]);
+  });
+});
+
+describe('isPlatformConfigVar', () => {
+  it('matches the AppLink token and API URL, including for a named attachment', () => {
+    expect(isPlatformConfigVar('HEROKU_APPLINK_TOKEN')).toBe(true);
+    expect(isPlatformConfigVar('HEROKU_APPLINK_API_URL')).toBe(true);
+    expect(isPlatformConfigVar('HEROKU_APPLINK_COBALT_TOKEN')).toBe(true);
+    expect(isPlatformConfigVar('HEROKU_APPLINK_COBALT_API_URL')).toBe(true);
+  });
+
+  it('leaves other names visible, including user-set vars that share the prefix', () => {
+    expect(isPlatformConfigVar('HEROKU_APPLINK_DEBUG')).toBe(false);
+    expect(isPlatformConfigVar('HEROKU_APPLINK_')).toBe(false);
+    expect(isPlatformConfigVar('HEROKU_APPLINK_TOKEN_EXTRA')).toBe(false);
+    expect(isPlatformConfigVar('GITHUB_TOKEN')).toBe(false);
+    expect(isPlatformConfigVar('LOG_LEVEL')).toBe(false);
+    expect(isPlatformConfigVar('MY_HEROKU_APPLINK_TOKEN')).toBe(false);
   });
 });

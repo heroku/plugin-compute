@@ -20,6 +20,7 @@ import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import tarStream from 'tar-stream';
 
+import {proxyAwareFetch} from './computeFetch.js';
 import {PLUGIN_NAME} from './plugin-name.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
@@ -61,7 +62,7 @@ export const fetchTemplateSource: FetchTemplateSource = async language => {
 
   let buffer: Buffer;
   try {
-    const response = await fetch(url);
+    const response = await proxyAwareFetch(url);
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
     }

@@ -28,6 +28,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 
 import ConfigList from '../../../../src/commands/compute/list/config.js';
+import {REDACTED} from '../../../../src/shared/computeRedaction.js';
 
 // Decode the real Heroku target URL out of the proxy_url query param -- mirrors
 // herokuProxyRequest's proxyUrl construction in herokuProxyApi.ts.
@@ -122,6 +123,28 @@ describe('compute list config', () => {
     );
   });
 
+  it('redacts platform-injected vars in both the printed lines and the returned JSON', async () => {
+    requestStub.mockResolvedValue({
+      HEROKU_APPLINK_API_URL: 'https://applink.example.com',
+      HEROKU_APPLINK_DEBUG: 'true',
+      HEROKU_APPLINK_TOKEN: 'secret-token-value',
+      LOG_LEVEL: 'info',
+    });
+
+    const result = await ConfigList.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username]);
+
+    expect(result.configVars).toEqual({
+      HEROKU_APPLINK_API_URL: REDACTED,
+      HEROKU_APPLINK_DEBUG: 'true',
+      HEROKU_APPLINK_TOKEN: REDACTED,
+      LOG_LEVEL: 'info',
+    });
+    const printed = sfCommandStubs.log.args.flat().join('\n');
+    expect(printed).not.toContain('secret-token-value');
+    expect(printed).not.toContain('applink.example.com');
+    expect(printed).toContain('LOG_LEVEL');
+  });
+
   it('prints only the header when there are no config vars', async () => {
     requestStub.mockResolvedValue({});
 
@@ -148,7 +171,7 @@ describe('compute list config', () => {
       totalSize: 1,
     });
 
-    await expect(ConfigList.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow("doesn't have a Heroku app identifier yet");
+    await expect(ConfigList.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow("doesn't have an Elastic Compute app ID yet");
 
     expect(findConfigVarsCall(requestStub)).toBeUndefined();
   });
@@ -163,7 +186,7 @@ describe('compute list config', () => {
     requestStub.mockRejectedValue(Object.assign(new Error('bad proxy_url'), {errorCode: 'HEROKU_PROXY_ERROR'}));
 
     await expect(ConfigList.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow(
-      'The Salesforce Heroku API proxy rejected the request: bad proxy_url',
+      'The Salesforce Elastic Compute API proxy rejected the request: bad proxy_url',
     );
   });
 
@@ -171,7 +194,7 @@ describe('compute list config', () => {
     requestStub.mockRejectedValue(new Error('socket hang up'));
 
     await expect(ConfigList.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow(
-      "Couldn't reach the Heroku Platform API through Salesforce: socket hang up",
+      "Couldn't reach the Elastic Compute service through Salesforce: socket hang up",
     );
   });
 

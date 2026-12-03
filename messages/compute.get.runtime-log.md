@@ -20,7 +20,7 @@ command stops waiting after 30 seconds and prints whatever log lines it has
 received by then; if none arrived, it fails with a timeout error.
 
 This is an org-mediated operation by --name (the app's DeveloperName) -- the
-org creates a log session with Heroku on your behalf and hands back a
+org creates a log session for the compute app on your behalf and hands back a
 short-lived, pre-authorized URL that the CLI reads from directly. It doesn't
 read from or require a local Salesforce DX project.
 

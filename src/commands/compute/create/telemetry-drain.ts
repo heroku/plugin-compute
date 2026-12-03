@@ -79,8 +79,8 @@ export default class TelemetryDrainCreate extends SfCommand<ComputeTelemetryDrai
     // Validate every input before the first network call so a typo never costs a round trip.
     const signals = validateAndFormatSignals(flags.signals);
     const exporterType = exporterTypeForTransport(flags.transport);
-    // Always send exporter.headers, even when empty: the Heroku API rejects a create request that omits it
-    // (despite the OpenAPI spec marking it optional), and the Heroku CLI's `telemetry:add` does the same.
+    // Always send exporter.headers, even when empty: the Elastic Compute API rejects a create request that omits it
+    // (despite the OpenAPI spec marking it optional).
     const headers = flags.header ? parseHeaderFlags(flags.header) : {};
 
     const connection = flags['target-org'].getConnection(flags['api-version']);

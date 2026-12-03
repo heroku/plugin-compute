@@ -11,8 +11,8 @@ finished-or-in-progress log, not a live stream; use compute tail runtime-log
 for the ongoing runtime log.
 
 This is a read-only, org-mediated lookup by --name (the app's DeveloperName)
--- the org calls Heroku's Build Info API on your behalf. It doesn't read from
-or require a local Salesforce DX project.
+-- the org fetches the build details from Elastic Compute on your behalf. It
+doesn't read from or require a local Salesforce DX project.
 
 # flags.name.summary
 

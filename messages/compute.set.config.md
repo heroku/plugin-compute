@@ -4,9 +4,9 @@ Set one or more of a compute app's config vars.
 
 # description
 
-Goes through the target org's Salesforce Connect API, which calls Heroku on
-your behalf. Setting a config var restarts the app's dynos so the new value
-takes effect. Pass one or more KEY=VALUE pairs; a key that doesn't already
+Goes through the target org's Salesforce Connect API, which updates the compute
+app's config on your behalf. Setting a config var restarts the app's dynos so the
+new value takes effect. Pass one or more KEY=VALUE pairs; a key that doesn't already
 exist is created.
 
 # args.pair.summary
@@ -47,3 +47,11 @@ Specify at least one config var, for example `STRIPE_KEY=sk_live_...`.
 # error.configSetInvalidPair.actions
 
 - Add an = and a value, for example KEY=value.
+
+# error.configSetRedactedValue
+
+"%s" can't be set to <redacted>. That's the placeholder `list config` shows in place of a hidden value, not the real value.
+
+# error.configSetRedactedValue.actions
+
+- Run sf compute get config %s to read the real value, then set it again.

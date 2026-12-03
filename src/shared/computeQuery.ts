@@ -39,14 +39,14 @@ export type ComputeAppRecord = {
     DeployedAt: null | string;
     DeployedBy: null | {Username: string};
     Error: null | string;
-    // Heroku's own build id -- see ExternalAppIdentifier's comment above; written by an async
+    // The compute runtime's own build id -- see ExternalAppIdentifier's comment above; written by an async
     // worker post-insert, so it can be null even on a record for a build that has one.
     ExternalBuildIdentifier?: null | string;
     Id: string;
   };
   Description: null | string;
   DeveloperName: string;
-  // Heroku's own app id -- NOT the same value as DeveloperName, which is Salesforce-side only.
+  // The compute runtime's own app id -- NOT the same value as DeveloperName, which is Salesforce-side only.
   // Written by an async worker after the app's first successful build, so it can be undefined/null
   // on a record for an app that hasn't built yet.
   ExternalAppIdentifier?: null | string;
@@ -82,8 +82,8 @@ const SOQL_FIELDS = [
   'ExternalServiceRegistration.Id',
 ].join(', ');
 
-// A Heroku app id as it appears in a telemetry drain's owner.id -- hex/alphanumeric and hyphens,
-// never quotes, spaces, or backslashes. It's Heroku-sourced (not user-typed) and never routed
+// A compute runtime app id as it appears in a telemetry drain's owner.id -- hex/alphanumeric and hyphens,
+// never quotes, spaces, or backslashes. It's runtime-sourced (not user-typed) and never routed
 // through parseName, so this is the primary injection guard for findDeveloperNameByHerokuAppId's
 // interpolation (escapeSoqlLiteral is the belt-and-suspenders second layer, matching
 // queryComputeApp's posture below).
@@ -170,16 +170,16 @@ export type ComputeAppSummary = {
   statusReason?: string;
 };
 
-// Pure extraction, no fallback to DeveloperName -- a Heroku proxy call must never receive the
-// Salesforce-side name in place of Heroku's own app id, so callers that get undefined back must
-// either skip the Heroku call (display.ts) or hard-error (requireHerokuAppId/resolveHerokuAppId
+// Pure extraction, no fallback to DeveloperName -- a runtime proxy call must never receive the
+// Salesforce-side name in place of the runtime's own app id, so callers that get undefined back must
+// either skip the runtime call (display.ts) or hard-error (requireHerokuAppId/resolveHerokuAppId
 // below), never silently substitute name on the wire.
 export function pickHerokuAppId(record: ComputeAppRecord): string | undefined {
   return record.ExternalAppIdentifier ?? undefined;
 }
 
 // For callers that already hold a queried ComputeAppRecord (logs.ts, build/output.ts) and just
-// need to gate on/extract the Heroku app id without a second query.
+// need to gate on/extract the compute runtime app id without a second query.
 export function requireHerokuAppId(record: ComputeAppRecord, name: string): string {
   const herokuAppId = pickHerokuAppId(record);
   if (!herokuAppId) {
@@ -191,13 +191,13 @@ export function requireHerokuAppId(record: ComputeAppRecord, name: string): stri
 
 // For callers that don't otherwise query the org (scale.ts, config/*.ts) -- runs the same
 // queryComputeApp lookup those commands now require (see validateName's call-site contract above)
-// and extracts the Heroku app id in one step.
+// and extracts the compute runtime app id in one step.
 export async function resolveHerokuAppId(connection: Connection, name: string): Promise<string> {
   const record = await queryComputeApp(connection, name);
   return requireHerokuAppId(record, name);
 }
 
-// Reverse of resolveHerokuAppId: given a Heroku app id (as it appears in a telemetry drain's
+// Reverse of resolveHerokuAppId: given a compute runtime app id (as it appears in a telemetry drain's
 // owner.id), find the owning compute app's Salesforce DeveloperName -- the only identity the rest
 // of the CLI accepts (--name/COMPUTE_APP_NAME). Best-effort for a display label: returns undefined
 // (never throws) when the id is malformed, matches no app, matches more than one, or the query
@@ -223,7 +223,7 @@ export async function findDeveloperNameByHerokuAppId(
   }
 }
 
-// Heroku-side runtime metadata (dyno type, web process/formation count) isn't included here --
+// Runtime-side metadata (dyno type, web process/formation count) isn't included here --
 // there's no confirmed Salesforce-queryable source for it yet. Open item, not yet resolved.
 export function toComputeAppSummary(record: ComputeAppRecord): ComputeAppSummary {
   return {

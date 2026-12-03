@@ -22,9 +22,9 @@ Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages(PLUGIN_NAME, 'compute.errors');
 
 // logplexUrl/outputStreamUrl are themselves the auth mechanism (short-lived, pre-authorized URLs
-// handed back by a Heroku proxy call) -- these calls are raw fetch against the URL Heroku gave
+// handed back by a compute runtime proxy call) -- these calls are raw fetch against the URL the runtime gave
 // us, not connection.request() (wrong host, no Salesforce bearer token applies) and not a
-// Heroku-token-bearing client (wrong host, no Heroku bearer token held client-side).
+// runtime-token-bearing client (wrong host, no runtime bearer token held client-side).
 
 // Fir apps keep no log history, so their session URL streams and never closes; the timeout also
 // covers a Cedar logplex that stalls, so the one-shot fetch can never wait indefinitely.

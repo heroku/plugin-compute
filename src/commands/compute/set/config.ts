@@ -20,6 +20,7 @@ import {Flags, SfCommand} from '@salesforce/sf-plugins-core';
 
 import {requireAppName, resolveComputeAppNameFromDir, validateName} from '../../../shared/computeApp.js';
 import {resolveHerokuAppId} from '../../../shared/computeQuery.js';
+import {REDACTED} from '../../../shared/computeRedaction.js';
 import {fetchLatestReleaseVersionViaProxy, updateComputeConfigVarsViaProxy} from '../../../shared/herokuProxyApi.js';
 import {PLUGIN_NAME} from '../../../shared/plugin-name.js';
 
@@ -92,6 +93,12 @@ export default class ConfigSet extends SfCommand<ComputeConfigSetResult> {
       }
 
       const [, key, value] = match;
+      // `list config` prints REDACTED in place of platform-injected values, so a value copied back
+      // from its output would silently overwrite the real one with the placeholder.
+      if (value === REDACTED) {
+        throw messages.createError('error.configSetRedactedValue', [key, key]);
+      }
+
       updates[key] = value;
     }
 
@@ -107,7 +114,7 @@ export default class ConfigSet extends SfCommand<ComputeConfigSetResult> {
       throw error;
     }
 
-    // Heroku's own PATCH response carries no release number, so this is a second, independent
+    // The Elastic Compute PATCH response carries no release number, so this is a second, independent
     // call -- its failure is a best-effort miss (like display.ts's formation/release fetches),
     // not fatal to the config-set operation the spinner already reported as done.
     let release: number | undefined;

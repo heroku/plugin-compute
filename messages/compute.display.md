@@ -25,15 +25,15 @@ Also show external service registration and current build detail.
 
 # warning.herokuAppUnavailable
 
-Couldn't fetch app details from Heroku: %s
+Couldn't fetch app details from Elastic Compute: %s
 
 # warning.herokuFormationUnavailable
 
-Couldn't fetch dyno formation from Heroku: %s
+Couldn't fetch dyno formation from Elastic Compute: %s
 
 # warning.herokuReleaseUnavailable
 
-Couldn't fetch the latest release from Heroku: %s
+Couldn't fetch the latest release from Elastic Compute: %s
 
 # examples
 

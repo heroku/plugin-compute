@@ -274,7 +274,7 @@ describe('compute get runtime-log', () => {
   it('throws error.herokuAppIdentifierUnavailable when the app has a build but no ExternalAppIdentifier yet, without calling the proxy or fetch', async () => {
     resolveWith([{...deployedRecord, ExternalAppIdentifier: undefined}]);
 
-    await expect(RuntimeLog.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow("doesn't have a Heroku app identifier yet");
+    await expect(RuntimeLog.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow("doesn't have an Elastic Compute app ID yet");
 
     expect(findLogSessionCall(requestStub)).toBeUndefined();
     expect(fetchStub).not.toHaveBeenCalled();
@@ -284,7 +284,7 @@ describe('compute get runtime-log', () => {
     resolveWith([deployedRecord]);
     requestStub.mockRejectedValue(Object.assign(new Error("Couldn't find that app."), {data: {id: 'not_found'}}));
 
-    await expect(RuntimeLog.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow("Heroku didn't find an app named CreditRatingScorer");
+    await expect(RuntimeLog.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow("Elastic Compute didn't find an app named CreditRatingScorer");
   });
 
   it('wraps a genuine session-creation transport failure as error.herokuApiRequestFailed', async () => {
@@ -292,7 +292,7 @@ describe('compute get runtime-log', () => {
     requestStub.mockRejectedValue(new Error('socket hang up'));
 
     await expect(RuntimeLog.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow(
-      "Couldn't reach the Heroku Platform API through Salesforce: socket hang up",
+      "Couldn't reach the Elastic Compute service through Salesforce: socket hang up",
     );
   });
 

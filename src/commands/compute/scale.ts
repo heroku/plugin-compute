@@ -25,7 +25,7 @@ import {PLUGIN_NAME} from '../../shared/plugin-name.js';
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages(PLUGIN_NAME, 'compute.scale');
 
-// Heroku's process-type pattern (salesforce-connect-compute.yaml's Formation.type: ^[-\w]{1,128}$).
+// The process-type pattern (salesforce-connect-compute.yaml's Formation.type: ^[-\w]{1,128}$).
 const PROCESS_TYPE_PATTERN = /^[\-\w]{1,128}$/v;
 
 // Fir dyno-size identifiers (dyno-<vCPUs>c-<RAM>gb). Full union of all 4 Fir dyno families --
@@ -84,7 +84,7 @@ export default class Scale extends SfCommand<ComputeScaleResult> {
     }),
   };
 
-  // Org- or Heroku-mediated lookup by --name -- no local project files are read.
+  // Org- or runtime-mediated lookup by --name -- no local project files are read.
   public static readonly requiresProject = false;
 
   public static readonly summary = messages.getMessage('summary');

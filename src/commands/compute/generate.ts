@@ -111,7 +111,7 @@ export default class Generate extends SfCommand<ComputeGenerateResult> {
 
 // Files that belong to the reference-app repo itself rather than to a customer's app. Governance
 // files (CODEOWNERS names teams that don't exist in the customer's org; the license/security/
-// conduct/contributing docs describe Heroku's repo), the Heroku deploy-button manifest
+// conduct/contributing docs describe the reference app's repo), the deploy-button manifest
 // (meaningless for a PlatformComputeApp), and the example routers/tests for the endpoints the
 // skeletons replace (left in, they're dead code and their tests fail against the skeleton).
 // Entries ending in "/" match a whole directory. Lint/format config stays: package.json's lint
@@ -153,7 +153,7 @@ function retargetInvokeScript(text: string): string {
   return retargeted;
 }
 
-// Starter source is fetched live from the Heroku AppLink getting-started reference apps
+// Starter source is fetched live from the AppLink getting-started reference apps
 // (applink-getting-started-nodejs / applink-getting-started-python) at generate time -- see
 // computeGenerateSource.ts for the pinned commit/checksum and the fetch-and-extract mechanics.
 // Everything the fetch returns is written out verbatim (lockfile, package.json/requirements.txt,

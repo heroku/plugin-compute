@@ -89,44 +89,44 @@ Timed out waiting for the log output after %s seconds.
 
 # error.herokuAppNotFound
 
-Heroku didn't find an app named %s.
+Elastic Compute didn't find an app named %s.
 
 # error.herokuAppNotFound.actions
 
-- Confirm the compute app's DeveloperName matches its actual Heroku app name.
+- Confirm --name is the compute app's DeveloperName in the target org.
 - Run the command again; if it still fails, check Setup for outstanding compute app errors.
 
 # error.herokuApiRequestFailed
 
-Couldn't reach the Heroku Platform API through Salesforce: %s
+Couldn't reach the Elastic Compute service through Salesforce: %s
 
 # error.herokuApiRequestFailed.actions
 
-- Run the command again; if it still fails, check Heroku's status page.
+- Wait a few minutes, then run the command again. If it still fails, check Setup for outstanding compute app errors or contact Salesforce Support.
 - Confirm the target org has compute apps enabled and that you have the DeployCompute or ManageCompute permission.
 
 # error.herokuProxyRequestFailed
 
-The Salesforce Heroku API proxy rejected the request: %s
+The Salesforce Elastic Compute API proxy rejected the request: %s
 
 # error.herokuProxyRequestFailed.actions
 
-- Confirm the target org supports the Heroku API proxy (API version 68.0 or later).
+- Confirm the target org supports the Elastic Compute API proxy (API version 68.0 or later).
 - Run the command again; if it still fails, check Setup for outstanding compute app errors.
 
 # error.herokuRequestRejected
 
-Heroku rejected the request: %s
+Elastic Compute rejected the request: %s
 
 # error.herokuRequestRejected.actions
 
-- Read the detail above for exactly what Heroku reported.
+- Read the detail above for exactly what Elastic Compute reported.
 - If it names an invalid value (for example an endpoint URL or a signal/exporter combination), fix it and run the command again.
 - If it points to a temporary problem or a permissions issue, retry in a moment or confirm you have the required access, then run the command again.
 
 # error.herokuFormationNotFound
 
-Heroku didn't find app %s or its %s process type.
+Elastic Compute didn't find app %s or its %s process type.
 
 # error.herokuFormationNotFound.actions
 
@@ -135,7 +135,7 @@ Heroku didn't find app %s or its %s process type.
 
 # error.herokuAppIdentifierUnavailable
 
-Compute app %s doesn't have a Heroku app identifier yet.
+Compute app %s doesn't have an Elastic Compute app ID yet.
 
 # error.herokuAppIdentifierUnavailable.actions
 
@@ -201,7 +201,7 @@ A telemetry header isn't valid. Headers must be passed as key=value.
 
 # error.telemetryDrainNotFound
 
-Heroku didn't find a telemetry drain with ID %s.
+Elastic Compute didn't find a telemetry drain with ID %s.
 
 # error.telemetryDrainNotFound.actions
 

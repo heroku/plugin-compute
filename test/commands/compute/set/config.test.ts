@@ -28,6 +28,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 
 import ConfigSet from '../../../../src/commands/compute/set/config.js';
+import {REDACTED} from '../../../../src/shared/computeRedaction.js';
 
 // Decode the real Heroku target URL out of the proxy_url query param -- mirrors
 // herokuProxyRequest's proxyUrl construction in herokuProxyApi.ts (see config.test.ts/scale.test.ts).
@@ -273,6 +274,27 @@ describe('compute set config', () => {
     expect(findConfigVarsCall(requestStub)).toBeUndefined();
   });
 
+  it('rejects the <redacted> placeholder from list config, without calling the Heroku proxy', async () => {
+    let error: Error | undefined;
+    try {
+      await ConfigSet.run([
+        'STRIPE_KEY=sk_live_xyz789',
+        `HEROKU_APPLINK_TOKEN=${REDACTED}`,
+        '--name',
+        'CreditRatingScorer',
+        '--target-org',
+        testOrg.username,
+      ]);
+    } catch (error_) {
+      error = error_ as Error;
+    }
+
+    expect(error).toBeDefined();
+    expect(error?.message).toContain('"HEROKU_APPLINK_TOKEN" can\'t be set to <redacted>');
+
+    expect(findConfigVarsCall(requestStub)).toBeUndefined();
+  });
+
   it('rejects when no pairs are given, without calling the Heroku proxy', async () => {
     await expect(ConfigSet.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow('Specify at least one config var, for example `STRIPE_KEY=sk_live_...`.');
 
@@ -290,7 +312,7 @@ describe('compute set config', () => {
     });
 
     await expect(ConfigSet.run(['FOO=bar', '--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow(
-      "Couldn't reach the Heroku Platform API through Salesforce: socket hang up",
+      "Couldn't reach the Elastic Compute service through Salesforce: socket hang up",
     );
 
     expect(sfCommandStubs.log.called).toBe(false);
@@ -308,7 +330,7 @@ describe('compute set config', () => {
     });
 
     await expect(ConfigSet.run(['FOO=bar', '--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow(
-      'The Salesforce Heroku API proxy rejected the request: bad proxy_url',
+      'The Salesforce Elastic Compute API proxy rejected the request: bad proxy_url',
     );
 
     expect(spinnerStubs.stop.firstCall.args[0]).toBe('failed');
@@ -336,7 +358,7 @@ describe('compute set config', () => {
       totalSize: 1,
     });
 
-    await expect(ConfigSet.run(['FOO=bar', '--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow("doesn't have a Heroku app identifier yet");
+    await expect(ConfigSet.run(['FOO=bar', '--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow("doesn't have an Elastic Compute app ID yet");
 
     expect(findConfigVarsCall(requestStub)).toBeUndefined();
   });

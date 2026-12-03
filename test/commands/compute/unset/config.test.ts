@@ -218,7 +218,7 @@ describe('compute unset config', () => {
       totalSize: 1,
     });
 
-    await expect(ConfigUnset.run(['LOG_LEVEL', '--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow("doesn't have a Heroku app identifier yet");
+    await expect(ConfigUnset.run(['LOG_LEVEL', '--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow("doesn't have an Elastic Compute app ID yet");
 
     expect(findConfigVarsCall(requestStub)).toBeUndefined();
   });
@@ -300,7 +300,7 @@ describe('compute unset config', () => {
     });
 
     await expect(ConfigUnset.run(['LOG_LEVEL', '--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow(
-      "Couldn't reach the Heroku Platform API through Salesforce: socket hang up",
+      "Couldn't reach the Elastic Compute service through Salesforce: socket hang up",
     );
 
     expect(spinnerStubs.stop.firstCall.args[0]).toBe('failed');
@@ -321,7 +321,7 @@ describe('compute unset config', () => {
     });
 
     await expect(ConfigUnset.run(['LOG_LEVEL', '--name', 'CreditRatingScorer', '--target-org', testOrg.username])).rejects.toThrow(
-      'The Salesforce Heroku API proxy rejected the request: bad proxy_url',
+      'The Salesforce Elastic Compute API proxy rejected the request: bad proxy_url',
     );
 
     expect(spinnerStubs.stop.firstCall.args[0]).toBe('failed');

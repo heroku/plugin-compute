@@ -84,11 +84,11 @@ export default class TelemetryDrainDisplay extends SfCommand<ComputeTelemetryDra
     };
   }
 
-  // Best-effort owning-app label from the drain's owner. For an app-owned drain it maps the Heroku
+  // Best-effort owning-app label from the drain's owner. For an app-owned drain it maps the compute runtime
   // owner id back to the compute app's DeveloperName (the value --name accepts) through the org.
   // Returns both the machine-readable `app` -- the resolved DeveloperName, or the raw owner id when
   // the drain is space-owned, ownerless, or no compute app matches -- and the human `display`,
-  // which qualifies an unresolved Heroku id so a reader can't mistake it for a compute app name.
+  // which qualifies an unresolved runtime id so a reader can't mistake it for a compute app name.
   private async resolveOwnerLabel(
     connection: Connection,
     owner: undefined | {id?: string; type?: 'app' | 'space'},
@@ -103,7 +103,7 @@ export default class TelemetryDrainDisplay extends SfCommand<ComputeTelemetryDra
       return {app: developerName, display: developerName};
     }
 
-    this.debug('no compute app resolved for Heroku app id %s; labelling App with the id', owner.id);
-    return {app: owner.id, display: `${owner.id} (Heroku app id)`};
+    this.debug('no compute app resolved for Elastic Compute app ID %s; labelling App with the id', owner.id);
+    return {app: owner.id, display: `${owner.id} (Elastic Compute app ID)`};
   }
 }

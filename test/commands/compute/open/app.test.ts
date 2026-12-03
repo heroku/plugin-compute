@@ -166,15 +166,14 @@ describe('compute open app', () => {
     expect(sfCommandStubs.log.getCalls().flatMap(c => c.args).join('\n')).toContain(home);
   });
 
-  it('warns with the URL and fails (non-zero) when the browser cannot be launched', async () => {
+  it('fails (non-zero) with the URL when the browser cannot be launched', async () => {
     openMock.mockRejectedValue(new Error('no xdg-open'));
 
-    await expect(OpenApp.run(['--target-org', testOrg.username])).rejects.toMatchObject({
-      name: 'BrowserLaunchFailedError',
-    });
-    const warned = sfCommandStubs.warn.getCalls().map(c => (c.args[0] as string)).join('\n');
-    expect(warned).not.toContain('no xdg-open');
-    expect(warned).toContain(home);
+    const error = await OpenApp.run(['--target-org', testOrg.username]).catch((error_: unknown) => error_ as SfError);
+    expect(error).toMatchObject({name: 'BrowserLaunchFailedError'});
+    expect((error as SfError).message).toContain(home);
+    // The thrown error carries the URL; no duplicate warning is printed.
+    expect(sfCommandStubs.warn.called).toBe(false);
   });
 
   it('throws when the app is not found', async () => {

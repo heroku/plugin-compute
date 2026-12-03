@@ -24,7 +24,7 @@ Browser to open the dashboard in. Defaults to your system's default browser.
 
 # flags.url-only.summary
 
-Print the dashboard URL (it has no login token; open it in a browser already signed in to the org) without opening a browser.
+Print the dashboard URL without opening a browser. The URL has no login token, so use a browser that's already signed in to the org.
 
 # error.routeRequiresName
 
@@ -70,9 +70,9 @@ Couldn't launch a browser. Open this URL manually: %s
 
   <%= config.bin %> <%= command.id %> --name CreditRatingScorer --target-org my-org resources
 
-- Open a route that includes a query string (name taken from the COMPUTE_APP_NAME environment variable):
+- Open a route that includes a query string (set COMPUTE_APP_NAME=CreditRatingScorer to supply the app name):
 
-  COMPUTE_APP_NAME=CreditRatingScorer <%= config.bin %> <%= command.id %> --target-org my-org "resources?tab=logs"
+  <%= config.bin %> <%= command.id %> --target-org my-org "resources?tab=logs"
 
 - Open the dashboard in Firefox:
 

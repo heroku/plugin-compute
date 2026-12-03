@@ -551,8 +551,8 @@ FLAGS
                              COMPUTE_APP_NAME environment variable. If neither is set, opens the dashboard home.
   -o, --target-org=<value>   (required) Username or alias of the target org. Not required if the `target-org`
                              configuration variable is already set.
-  -r, --url-only             Print the dashboard URL (it has no login token; open it in a browser already signed in to
-                             the org) without opening a browser.
+  -r, --url-only             Print the dashboard URL without opening a browser. The URL has no login token, so use a
+                             browser that's already signed in to the org.
       --api-version=<value>  Override the api version used for api requests made by this command
 
 GLOBAL FLAGS
@@ -588,8 +588,9 @@ EXAMPLES
 
     $ sf compute open app --name CreditRatingScorer --target-org my-org resources
 
-  Open a route that includes a query string (name taken from the COMPUTE_APP_NAME environment variable):
-  COMPUTE_APP_NAME=CreditRatingScorer sf compute open app --target-org my-org "resources?tab=logs"
+  Open a route that includes a query string (set COMPUTE_APP_NAME=CreditRatingScorer to supply the app name):
+
+    $ sf compute open app --target-org my-org "resources?tab=logs"
 
   Open the dashboard in Firefox:
 

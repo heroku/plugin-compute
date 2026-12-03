@@ -138,7 +138,7 @@ export default class OpenApp extends SfCommand<ComputeOpenAppResult> {
         process.exitCode = 1;
       });
     } catch {
-      this.warn(messages.getMessage('warning.browserLaunchFailed', [url]));
+      // The error carries the manual URL, so no separate warning here (the async path below can't throw).
       throw messages.createError('error.browserLaunchFailed', [url]);
     }
 

@@ -76,7 +76,7 @@ nothing to fix at this layer.
     (never the single-use frontdoor token) and does not launch; so does container mode
     (`SF_CONTAINER_MODE`/`SFDX_CONTAINER_MODE`). `--json` now launches the browser like
     `sf org open --json` (reversal of the earlier "never launch" decision, per PR #97 review) and
-    returns the plain URL. A failed launch warns with the URL and exits non-zero. `--browser` is
+    returns the plain URL. A failed launch exits non-zero with the URL in the error (a later spawn error warns instead). `--browser` is
     exclusive with `--url-only`. The frontdoor URL is passed in the launcher's argv, same as
     `sf org open` (accepted risk); `open` is called with `wait: false`.
   - *Flags/env:* `--name`/`-n` is defined like `display`'s (including `env: COMPUTE_APP_NAME`),

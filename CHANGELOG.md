@@ -2,6 +2,13 @@
 
 All notable changes to `@heroku/plugin-compute` are documented here.
 
+## [0.5.2](https://github.com/heroku/plugin-compute/compare/plugin-compute-v0.5.1...plugin-compute-v0.5.2) (2026-12-04)
+
+
+### Features
+
+* rename package to @salesforce/plugin-compute ([#111](https://github.com/heroku/plugin-compute/issues/111)) ([258356e](https://github.com/heroku/plugin-compute/commit/258356e94f22267e5304dad24d9a7a9b5e446ca4))
+
 ## [0.5.1](https://github.com/heroku/plugin-compute/compare/plugin-compute-v0.5.0...plugin-compute-v0.5.1) (2026-12-04)
 
 

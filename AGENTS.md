@@ -1,6 +1,6 @@
 # AGENTS.md — plugin-compute
 
-`@heroku/plugin-compute` is a Salesforce CLI (`sf`) plugin, built on the
+`@salesforce/plugin-compute` is a Salesforce CLI (`sf`) plugin, built on the
 oclif plugin framework and `@salesforce/sf-plugins-core`, that adds
 `sf compute deploy|display|generate|list|open app|get runtime-log|tail runtime-log|
 get build-log|scale|list config|get config|set config|unset config|
@@ -9,9 +9,10 @@ for managing "compute apps"
 (Heroku-backed `PlatformComputeApp` metadata invocable from Apex/Flow via
 AppLink External Services).
 
-## Package name: `@heroku/plugin-compute`
+## Package name: `@salesforce/plugin-compute`
 
-The npm package name is **`@heroku/plugin-compute`**. The CLI binary (`sf`) and
+The npm package name is **`@salesforce/plugin-compute`** (it was
+`@heroku/plugin-compute` before the Beta; see the README for how testers switch). The CLI binary (`sf`) and
 the `sf compute …` command surface don't depend on the npm scope. The package
 name is load-bearing beyond
 `package.json`: every `Messages.loadMessages(PLUGIN_NAME, …)` call in `src/`

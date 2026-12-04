@@ -1,6 +1,6 @@
 # plugin-compute
 
-[![NPM](https://img.shields.io/npm/v/@heroku/plugin-compute.svg?label=@heroku/plugin-compute)](https://www.npmjs.com/package/@heroku/plugin-compute) [![Downloads/week](https://img.shields.io/npm/dw/@heroku/plugin-compute.svg)](https://npmjs.org/package/@heroku/plugin-compute) [![License](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](https://opensource.org/license/apache-2-0)
+[![NPM](https://img.shields.io/npm/v/@salesforce/plugin-compute.svg?label=@salesforce/plugin-compute)](https://www.npmjs.com/package/@salesforce/plugin-compute) [![Downloads/week](https://img.shields.io/npm/dw/@salesforce/plugin-compute.svg)](https://npmjs.org/package/@salesforce/plugin-compute) [![License](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](https://opensource.org/license/apache-2-0)
 
 `sf compute` -- the CLI for Elastic Compute: generate, deploy, and operate
 org-resident custom app logic invocable from Apex/Flow via
@@ -29,7 +29,16 @@ We always recommend using the latest version of these commands bundled with the 
 ## Install
 
 ```bash
-sf plugins install @heroku/plugin-compute@x.y.z
+sf plugins install @salesforce/plugin-compute@x.y.z
+```
+
+### Switching from `@heroku/plugin-compute`
+
+The plugin now ships as `@salesforce/plugin-compute`. The `sf compute` commands are unchanged. If you installed the old Heroku-scoped package, uninstall it first, then install the new one:
+
+```bash
+sf plugins uninstall @heroku/plugin-compute
+sf plugins install @salesforce/plugin-compute
 ```
 
 ### Before you install
@@ -39,17 +48,17 @@ sf plugins install @heroku/plugin-compute@x.y.z
 
   ```bash
   # bash / zsh
-  NPM_CONFIG_MIN_RELEASE_AGE=0 sf plugins install @heroku/plugin-compute
+  NPM_CONFIG_MIN_RELEASE_AGE=0 sf plugins install @salesforce/plugin-compute
   ```
 
   ```powershell
   # PowerShell
-  $env:NPM_CONFIG_MIN_RELEASE_AGE=0; sf plugins install @heroku/plugin-compute
+  $env:NPM_CONFIG_MIN_RELEASE_AGE=0; sf plugins install @salesforce/plugin-compute
   ```
 
   ```bat
   :: cmd
-  set NPM_CONFIG_MIN_RELEASE_AGE=0 && sf plugins install @heroku/plugin-compute
+  set NPM_CONFIG_MIN_RELEASE_AGE=0 && sf plugins install @salesforce/plugin-compute
   ```
 
   This bypasses a supply-chain guard that your organization may have set on purpose, so only use it if you trust the release.

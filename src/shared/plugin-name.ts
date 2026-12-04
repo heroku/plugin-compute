@@ -22,8 +22,8 @@
  * `plugin` field in `command-snapshot.json`) — `@salesforce/core` resolves the
  * message directory by this name, so a mismatch throws at runtime.
  *
- * It is `@heroku/plugin-compute` while the plugin is private/pre-GA. When it
- * goes public the name switches to `@salesforce/plugin-compute`; centralizing
- * it here makes that a one-line change. See AGENTS.md ("Package name").
+ * It is `@salesforce/plugin-compute` (previously `@heroku/plugin-compute`).
+ * Centralizing it here keeps a rename a one-line change. See AGENTS.md
+ * ("Package name").
  */
-export const PLUGIN_NAME = '@heroku/plugin-compute';
+export const PLUGIN_NAME = '@salesforce/plugin-compute';

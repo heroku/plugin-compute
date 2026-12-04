@@ -244,6 +244,33 @@ Elastic Compute didn't find a telemetry drain with ID %s.
 
 - Confirm the telemetry drain ID is correct; it may have already been removed.
 
+# error.invalidDashboardRoute
+
+The dashboard route "%s" is not valid.
+
+# error.invalidDashboardRoute.actions
+
+- Use a route within the Compute Dashboard only (no scheme or host). Omit the leading slash, for example resources or resources?x=1, so shells like Git Bash don't rewrite it.
+- Don't use backslashes, control characters, or .. segments that climb out of the dashboard.
+
+# error.invalidDeveloperName
+
+The compute app name "%s" can't be used in a dashboard URL.
+
+# error.invalidDeveloperName.actions
+
+- Check that the app's DeveloperName contains only letters, digits, and underscores.
+- If the problem persists, contact Salesforce Support.
+
+# error.invalidDashboardRouteDrivePath
+
+The dashboard route "%s" looks like a Windows path. Git Bash (MSYS) rewrites arguments that start with a slash into file paths.
+
+# error.invalidDashboardRouteDrivePath.actions
+
+- Omit the leading slash, for example resources instead of /resources.
+- Or set MSYS_NO_PATHCONV=1 before running the command.
+
 # error.unexpectedArgument.actions
 
 - This command takes flags, not positional values. For example: sf compute scale --process-type web --quantity 2 --name <app> --target-org <org>

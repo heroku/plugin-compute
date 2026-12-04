@@ -30,6 +30,14 @@ Telemetry drain %s was not deleted.
 
 Deleted telemetry drain %s.
 
+# error.confirmationRequired
+
+Can't ask whether to delete telemetry drain %s because this isn't an interactive terminal.
+
+# error.confirmationRequired.actions
+
+- Pass --no-prompt (-p) to delete without confirmation.
+
 # examples
 
 - Delete a telemetry drain, confirming first:

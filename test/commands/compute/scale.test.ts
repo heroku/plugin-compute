@@ -344,6 +344,18 @@ describe('compute scale', () => {
     }
   });
 
+  it('explains that scale takes flags when given a positional like web=2', async () => {
+    await expect(Scale.run(['web=2', '--target-org', testOrg.username])).rejects.toMatchObject({
+      message: expect.stringContaining('Unexpected argument') as string,
+      actions: [expect.stringContaining('--process-type web --quantity 2') as string],
+    });
+  });
+
+  it('exits with oclif\'s parse-error code 2, not 1, for an unexpected positional', async () => {
+    await expect(Scale.run(['web=2', '--target-org', testOrg.username])).rejects.toMatchObject({exitCode: 2});
+    expect(process.exitCode).toBe(2);
+  });
+
   // Mirrors the explicit-flag "rejects a hyphenated --name" test above -- scale.ts's
   // fallback-resolution line now runs through the same validateName call as the explicit-flag
   // path, so a hyphenated Heroku-style name reaching Scale via COMPUTE_APP_NAME is rejected too.

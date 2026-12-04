@@ -239,6 +239,26 @@ describe('compute generate', () => {
     await expect(Generate.run(['--name', 'Dup'])).rejects.toThrow('already exists');
   });
 
+  it('rejects an output directory outside the project', async () => {
+    const elsewhere = join(tmpdir(), 'elsewhere');
+    await expect(Generate.run(['--name', 'Escape', '--output-dir', elsewhere])).rejects.toThrow(
+      'outside the current project',
+    );
+    await expect(Generate.run(['--name', 'Escape', '--output-dir', '../up'])).rejects.toThrow(
+      'outside the current project',
+    );
+  });
+
+  it('rejects an output directory that is a file', async () => {
+    await writeFile(join(projectDir, 'afile'), 'x');
+
+    await expect(Generate.run(['--name', 'Blocked', '--output-dir', 'afile'])).rejects.toThrow("isn't a directory");
+  });
+
+  it('rejects a name longer than 80 characters', async () => {
+    await expect(Generate.run(['--name', `A${'b'.repeat(80)}`])).rejects.toThrow('too long');
+  });
+
   it('rejects a name that would traverse outside the output directory', async () => {
     await expect(Generate.run(['--name', '../evil'])).rejects.toThrow("isn't valid");
   });

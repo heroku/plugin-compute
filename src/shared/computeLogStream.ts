@@ -16,6 +16,7 @@
 
 import {Messages} from '@salesforce/core';
 
+import {proxyAwareFetch} from './computeFetch.js';
 import {PLUGIN_NAME} from './plugin-name.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
@@ -140,7 +141,7 @@ export async function fetchLogplexOutput(
 
   let output = '';
   try {
-    const response = await fetch(logplexUrl, requestInit(signal, sse));
+    const response = await proxyAwareFetch(logplexUrl, requestInit(signal, sse));
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
     }
@@ -190,7 +191,7 @@ export async function fetchLogplexOutput(
 // serves either text/plain or text/event-stream, and this call wants the plain-text snapshot.
 export async function fetchBuildOutputStream(outputStreamUrl: string): Promise<string> {
   try {
-    const response = await fetch(outputStreamUrl, {headers: {Accept: 'text/plain'}});
+    const response = await proxyAwareFetch(outputStreamUrl, {headers: {Accept: 'text/plain'}});
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
     }
@@ -264,7 +265,7 @@ async function readLogplexStream(
 
   let response: Response;
   try {
-    response = await fetch(logplexUrl, requestInit(requestSignal, options.sse));
+    response = await proxyAwareFetch(logplexUrl, requestInit(requestSignal, options.sse));
   } catch (error) {
     const ended = endedByAbort();
     if (ended) {

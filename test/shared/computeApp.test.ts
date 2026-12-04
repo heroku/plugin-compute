@@ -44,6 +44,12 @@ describe('computeApp.parseName', () => {
     expect(parseName('a__App')).toEqual({developerName: 'App', namespace: 'a'});
   });
 
+  it('accepts an 80-character DeveloperName and rejects 81', () => {
+    expect(parseName(`A${'b'.repeat(79)}`).developerName).toHaveLength(80);
+    expect(() => parseName(`A${'b'.repeat(80)}`)).toThrow('too long');
+    expect(() => parseName(`ns__A${'b'.repeat(80)}`)).toThrow('too long');
+  });
+
   it('rejects a bare name starting with a digit', () => {
     expect(() => parseName('1App')).toThrow(/isn't valid/v);
   });

@@ -24,7 +24,7 @@ import {
   rm,
   writeFile,
 } from 'node:fs/promises';
-import {tmpdir} from 'node:os';
+import {constants, tmpdir} from 'node:os';
 import {join} from 'node:path';
 
 import TailRuntimeLog from '../../../../src/commands/compute/tail/runtime-log.js';
@@ -359,6 +359,47 @@ describe('compute tail runtime-log', () => {
       expect(sfCommandStubs.info.lastCall.args[0]).toContain('Stopped tailing');
       expect(process.exitCode).toBe(130);
       expectInheritedRestored();
+    });
+
+    // SIGBREAK is Windows-only; elsewhere the command falls back to SIGINT's number.
+    const sigbreakNumber = (constants.signals as Record<string, number | undefined>).SIGBREAK ?? constants.signals.SIGINT;
+
+    it.each([
+      ['SIGTERM', 143],
+      ['SIGHUP', 129],
+      ['SIGBREAK', 128 + sigbreakNumber],
+    ] as const)('stops quietly with exit code %s -> %i on that signal', async (signal, code) => {
+      const before = process.listeners(signal);
+      resolveWith([deployedRecord]);
+      fetchStub.mockImplementation(async (_url: unknown, init?: RequestInit) => {
+        const body = new ReadableStream<Uint8Array>({
+          start(controller) {
+            init?.signal?.addEventListener('abort', () => {
+              controller.error(new Error('aborted'));
+            });
+          },
+        });
+        return new Response(body, {status: 200});
+      });
+
+      const running = TailRuntimeLog.run(['--name', 'CreditRatingScorer', '--target-org', testOrg.username]);
+      await vi.waitFor(
+        () => {
+          expect(fetchStub).toHaveBeenCalled();
+        },
+        {timeout: 10_000},
+      );
+
+      expect(() => process.emit(signal)).not.toThrow();
+      const result = await running;
+
+      expect(result).toStrictEqual({name: 'CreditRatingScorer'});
+      expect(process.exitCode).toBe(code);
+      // After SIGHUP the terminal is gone, so the "stopped" message is skipped; every other stop says so.
+      const stoppedMessages = sfCommandStubs.info.args.filter(args => typeof args[0] === 'string' && args[0].includes('Stopped tailing'));
+      expect(stoppedMessages).toHaveLength(signal === 'SIGHUP' ? 0 : 1);
+      // SfCommand._run() adds one listener per signal on every run and never removes it.
+      expect(process.listeners(signal)).toHaveLength(before.length + 1);
     });
 
     it('restores the inherited SIGINT listeners and leaves exitCode alone when the stream ends naturally', async () => {

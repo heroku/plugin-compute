@@ -69,6 +69,10 @@ export function validateAndFormatSignals(input: string): TelemetrySignal[] {
   const requested = input.split(',');
   const invalid = requested.filter(signal => !(TELEMETRY_SIGNALS as readonly string[]).includes(signal));
   if (invalid.length > 0) {
+    if (requested.length > 1 && invalid.length === 1 && invalid[0] === 'all') {
+      throw messages.createError('error.invalidSignalAllCombined', [input]);
+    }
+
     throw messages.createError('error.invalidSignal', [invalid.join(', '), [...TELEMETRY_SIGNALS, 'all'].join(', ')]);
   }
 

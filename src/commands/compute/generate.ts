@@ -19,7 +19,13 @@ import {Flags, SfCommand} from '@salesforce/sf-plugins-core';
 import {mkdir, writeFile} from 'node:fs/promises';
 import {dirname, join} from 'node:path';
 
-import {pathExists, resolveAppDir, validateName} from '../../shared/computeApp.js';
+import {
+  assertOutputDirUsable,
+  findProjectRoot,
+  pathExists,
+  resolveAppDir,
+  validateName,
+} from '../../shared/computeApp.js';
 import {GENERATED_SKELETONS} from '../../shared/computeGenerateSkeletons.js';
 import {fetchTemplateSource, type FetchTemplateSource, type Language} from '../../shared/computeGenerateSource.js';
 import {PLUGIN_NAME} from '../../shared/plugin-name.js';
@@ -79,6 +85,8 @@ export default class Generate extends SfCommand<ComputeGenerateResult> {
     const language = flags.language as Language;
 
     validateName(name);
+
+    await assertOutputDirUsable(await findProjectRoot(process.cwd()), flags['output-dir']);
 
     const appDir = resolveAppDir(flags['output-dir'], name);
     if (await pathExists(appDir)) {

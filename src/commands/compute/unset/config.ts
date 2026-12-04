@@ -96,10 +96,8 @@ export default class ConfigUnset extends SfCommand<ComputeConfigUnsetResult> {
       requireConfigVar(configVars, name, key);
     }
 
-    const updates: Record<string, null> = {};
-    for (const key of keys) {
-      updates[key] = null;
-    }
+    // fromEntries (not `updates[key] = null`) so a var named `__proto__` isn't silently dropped.
+    const updates: Record<string, null> = Object.fromEntries(keys.map(key => [key, null]));
 
     this.spinner.start(`Unsetting ${keys.join(', ')} and restarting ${name}`);
     try {

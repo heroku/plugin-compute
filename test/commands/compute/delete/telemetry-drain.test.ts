@@ -44,8 +44,15 @@ describe('compute delete telemetry-drain', () => {
   let sfCommandStubs: ReturnType<typeof stubSfCommandUx>;
   let requestStub: Mock;
   let confirmSpy: Mock;
+  const wasStdinTTY = process.stdin.isTTY;
+
+  function setStdinTTY(value: boolean | undefined): void {
+    Object.defineProperty(process.stdin, 'isTTY', {value, configurable: true, writable: true});
+  }
 
   beforeEach(async () => {
+    // The prompt is only offered on a terminal; tests run without one.
+    setStdinTTY(true);
     sfCommandStubs = stubSfCommandUx($$.SANDBOX);
     await $$.stubAuths(testOrg);
 
@@ -61,6 +68,7 @@ describe('compute delete telemetry-drain', () => {
   });
 
   afterEach(() => {
+    setStdinTTY(wasStdinTTY);
     process.exitCode = 0;
     $$.restore();
     vi.restoreAllMocks();
@@ -86,6 +94,18 @@ describe('compute delete telemetry-drain', () => {
     expect(findDeleteCall(requestStub)).toBeUndefined();
     expect(result).toEqual({id: DRAIN_ID, deleted: false});
     expect(sfCommandStubs.logSuccess.called).toBe(false);
+  });
+
+  it('fails with a --no-prompt hint instead of prompting when stdin is not a terminal', async () => {
+    setStdinTTY(undefined);
+
+    await expect(TelemetryDrainDelete.run([DRAIN_ID, '--target-org', testOrg.username])).rejects.toMatchObject({
+      name: 'ConfirmationRequiredError',
+      actions: [expect.stringContaining('--no-prompt')],
+    });
+
+    expect(confirmSpy).not.toHaveBeenCalled();
+    expect(findDeleteCall(requestStub)).toBeUndefined();
   });
 
   it('skips the prompt and deletes with --no-prompt', async () => {

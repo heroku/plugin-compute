@@ -59,7 +59,7 @@ describe('computeTelemetryDrain.validateAndFormatSignals', () => {
   });
 
   it('treats "all" only as the whole input, never as a list element', () => {
-    expect(() => validateAndFormatSignals('all,logs')).toThrow('"all"');
+    expect(() => validateAndFormatSignals('all,logs')).toThrow('can\'t be combined');
   });
 });
 

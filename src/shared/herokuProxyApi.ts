@@ -18,6 +18,7 @@ import {type Connection, Messages, type SfError} from '@salesforce/core';
 
 import type {components} from '../generated/heroku-platform-api.js';
 
+import {createClassifiedError} from './computeErrorHints.js';
 import {resolveComputeApiVersion} from './metadataApiVersion.js';
 import {PLUGIN_NAME} from './plugin-name.js';
 
@@ -41,16 +42,27 @@ const HEROKU_ACCEPT_HEADER_SDK = 'application/vnd.heroku+json; version=3.sdk';
 //   status as a typed field, only the parsed body, so callers key off `herokuErrorId`, not a
 //   status code).
 export class HerokuProxyError extends Error {
+  // The Salesforce/jsforce error code and HTTP status, when the underlying error carried them, so the
+  // classified-error hints can key off them instead of the message text.
+  public readonly errorCode?: string;
   // The runtime's own machine-readable `id` (e.g. 'not_found') when origin === 'heroku'; undefined for
   // a proxy-originated error, which has no equivalent field.
   public readonly herokuErrorId?: string;
   public readonly origin: 'heroku' | 'proxy';
+  public readonly status?: number;
 
-  public constructor(message: string, origin: 'heroku' | 'proxy', herokuErrorId?: string) {
+  public constructor(
+    message: string,
+    origin: 'heroku' | 'proxy',
+    herokuErrorId?: string,
+    details: {errorCode?: string; status?: number} = {},
+  ) {
     super(message);
     this.name = 'HerokuProxyError';
     this.origin = origin;
     this.herokuErrorId = herokuErrorId;
+    this.errorCode = details.errorCode;
+    this.status = details.status;
   }
 }
 
@@ -63,12 +75,13 @@ export class HerokuProxyError extends Error {
 //   undefined -- classified via err.data.id instead. err.data always holds the raw parsed error
 //   object either way (HttpApiError's contract).
 function toHerokuProxyError(err: unknown): HerokuProxyError {
-  const httpErr = err as {data?: {id?: string}; errorCode?: string; message?: string};
+  const httpErr = err as {data?: {id?: string}; errorCode?: string; message?: string; status?: number};
+  const details = {errorCode: httpErr.errorCode, status: httpErr.status};
   if (httpErr.errorCode === 'HEROKU_PROXY_ERROR') {
-    return new HerokuProxyError(httpErr.message ?? 'No details were returned.', 'proxy');
+    return new HerokuProxyError(httpErr.message ?? 'No details were returned.', 'proxy', undefined, details);
   }
 
-  return new HerokuProxyError(httpErr.message ?? 'No details were returned.', 'heroku', httpErr.data?.id);
+  return new HerokuProxyError(httpErr.message ?? 'No details were returned.', 'heroku', httpErr.data?.id, details);
 }
 
 type HerokuProxyRequestOptions = {
@@ -138,7 +151,7 @@ function throwHerokuProxyComputeError(err: unknown, name: string | undefined, no
     throw messages.createError('error.herokuRequestRejected', [err.message]);
   }
 
-  throw messages.createError('error.herokuApiRequestFailed', [err instanceof Error ? err.message : String(err)]);
+  throw createClassifiedError('error.herokuApiRequestFailed', err);
 }
 
 // Fields are optional because the runtime's App schema marks them all optional, so a missing one renders
@@ -219,7 +232,7 @@ export async function scaleComputeFormationViaProxy(
     throwHerokuProxyComputeError(
       error,
       params.name,
-      messages.createError('error.herokuFormationNotFound', [params.name, params.processType]),
+      messages.createError('error.herokuFormationNotFound', [params.name, params.processType], [params.name]),
     );
   }
 }

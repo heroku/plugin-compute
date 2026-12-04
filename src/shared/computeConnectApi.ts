@@ -14,15 +14,13 @@
  * limitations under the License.
  */
 
-import {type Connection, Messages} from '@salesforce/core';
+import type {Connection} from '@salesforce/core';
+
 import FormData from 'form-data';
 
 import type {components} from '../generated/salesforce-connect-compute.js';
 
-import {PLUGIN_NAME} from './plugin-name.js';
-
-Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
-const messages = Messages.loadMessages(PLUGIN_NAME, 'compute.errors');
+import {createClassifiedError} from './computeErrorHints.js';
 
 export type ComputeSourceUpload = components['schemas']['ComputeSourceUpload'];
 export type ConnectError = components['schemas']['ConnectError'];
@@ -56,6 +54,6 @@ export async function uploadComputeSource(
       headers: form.getHeaders(),
     });
   } catch (error) {
-    throw messages.createError('error.connectApiRequestFailed', [(error as Error).message]);
+    throw createClassifiedError('error.connectApiRequestFailed', error);
   }
 }

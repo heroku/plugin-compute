@@ -2,6 +2,26 @@
 
 All notable changes to `@heroku/plugin-compute` are documented here.
 
+## [0.5.1](https://github.com/heroku/plugin-compute/compare/plugin-compute-v0.5.0...plugin-compute-v0.5.1) (2026-12-04)
+
+
+### Features
+
+* correct misleading hints, harden Compute CLI edge cases, and add proxy support ([#110](https://github.com/heroku/plugin-compute/issues/110)) ([30ac979](https://github.com/heroku/plugin-compute/commit/30ac979c75e2fe2546d143739f2d6d95d869d6c9))
+
+
+### Bug Fixes
+
+* mask platform-injected config vars in compute list config ([#108](https://github.com/heroku/plugin-compute/issues/108)) ([02aedb8](https://github.com/heroku/plugin-compute/commit/02aedb823e0ffba3e77ef85841873510252943a2))
+* remove Heroku branding from compute help text, messages, and comments ([#107](https://github.com/heroku/plugin-compute/issues/107)) ([8b3406e](https://github.com/heroku/plugin-compute/commit/8b3406e74954fbf5cf3685d48e92fd5d788e0cca))
+
+
+### Dependencies
+
+* bump cross-spawn from 7.0.6 to 7.1.2 ([#104](https://github.com/heroku/plugin-compute/issues/104)) ([4fbd8d2](https://github.com/heroku/plugin-compute/commit/4fbd8d285dd537e5885a858a72c9c26630068327))
+* bump fast-xml-parser from 5.12.0 to 5.12.1 ([#109](https://github.com/heroku/plugin-compute/issues/109)) ([67e82d6](https://github.com/heroku/plugin-compute/commit/67e82d6794fbcc62f3e761cf8d4e3cecfb3ddd17))
+* bump websocket-driver from 0.7.5 to 0.8.3 ([#105](https://github.com/heroku/plugin-compute/issues/105)) ([fbfc807](https://github.com/heroku/plugin-compute/commit/fbfc807e2335890258728ec3175d4fee12de238c))
+
 ## [0.5.0](https://github.com/heroku/plugin-compute/compare/plugin-compute-v0.4.9...plugin-compute-v0.5.0) (2026-12-01)
 
 

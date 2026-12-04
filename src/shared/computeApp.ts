@@ -15,15 +15,12 @@
  */
 
 import {Messages} from '@salesforce/core';
-import {access, realpath, stat} from 'node:fs/promises';
+import {access} from 'node:fs/promises';
 import {
   basename,
   dirname,
-  isAbsolute,
   join,
-  relative,
   resolve,
-  sep,
 } from 'node:path';
 
 import {PLUGIN_NAME} from './plugin-name.js';
@@ -116,37 +113,6 @@ export function requireAppName(name: string | undefined): string {
   }
 
   return name;
-}
-
-// Resolves symlinks through the deepest ancestor that exists, so a not-yet-created output dir can
-// still be compared against the (real) project root.
-async function realpathOfNearestAncestor(path: string): Promise<string> {
-  const absolute = resolve(path);
-  try {
-    return await realpath(absolute);
-  } catch {
-    const parent = dirname(absolute);
-    if (parent === absolute) {
-      return absolute;
-    }
-
-    return join(await realpathOfNearestAncestor(parent), basename(absolute));
-  }
-}
-
-// Throws unless `outputDir` is inside `projectRoot`, or if it already exists as something other
-// than a directory, so generate can't scatter files elsewhere or fail with a raw ENOTDIR.
-export async function assertOutputDirUsable(projectRoot: string, outputDir: string): Promise<void> {
-  const [root, target] = await Promise.all([realpathOfNearestAncestor(projectRoot), realpathOfNearestAncestor(outputDir)]);
-  const rel = relative(root, target);
-  if (rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) {
-    throw messages.createError('error.outputDirOutsideProject', [outputDir, projectRoot]);
-  }
-
-  const info = await stat(outputDir).catch(() => undefined);
-  if (info && !info.isDirectory()) {
-    throw messages.createError('error.outputDirNotDirectory', [outputDir]);
-  }
 }
 
 // Nearest ancestor (or `start` itself) holding sfdx-project.json; falls back to `start` so a check

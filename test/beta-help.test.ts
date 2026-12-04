@@ -16,8 +16,6 @@
 
 import {readFileSync} from 'node:fs';
 
-import Generate from '../src/commands/compute/generate.js';
-
 type Pjson = {
   oclif: {state?: string; topics: Record<string, {description: string}>};
 }
@@ -30,12 +28,8 @@ describe('beta labelling', () => {
   });
 
   // A plugin-level oclif.state wins over every command's own state in help, which
-  // hides the deprecation notice on `compute generate`.
+  // would hide any command-level state such as deprecation notices.
   it('does not set a plugin-level state that would override commands', () => {
     expect(pjson.oclif.state).toBeUndefined();
-  });
-
-  it('keeps compute generate deprecated so its help shows the deprecation notice', () => {
-    expect(Generate.state).toBe('deprecated');
   });
 });

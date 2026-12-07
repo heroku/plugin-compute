@@ -125,7 +125,17 @@
     "@jsforce/jsforce-node": "^3.10.27",
     "typescript": "$typescript",
     "http-cache-semantics": "^4.3.0",
-    "basic-ftp": "^6.2.4"
+    "basic-ftp": "^6.2.4",
+    "@oclif/core": {
+      "minimatch": "^11.0.10"
+    },
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.10"
+    },
+    "linkinator": {
+      "glob": "^14.0.6"
+    },
+    "eslint-plugin-import-x": "^4.19.0"
   },
   "exports": "./dist/index.js",
   "type": "module"

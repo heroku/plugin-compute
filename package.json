@@ -1,7 +1,7 @@
 {
   "name": "@salesforce/plugin-compute",
   "description": "CLI for Compute",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "author": "Heroku",
   "bugs": "https://github.com/heroku/plugin-compute/issues",
   "dependencies": {

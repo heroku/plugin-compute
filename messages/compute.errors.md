@@ -171,31 +171,6 @@ Compute app %s doesn't have an Elastic Compute app ID yet.
 
 - Run sf compute list config --name <name> --target-org <org> to see the app's current config vars.
 
-# error.templateSourceFetchFailed
-
-Couldn't fetch the %s starter source: %s
-
-# error.templateSourceFetchFailed.actions
-
-- Check your network connection to github.com and codeload.github.com.
-- Run the command again; if it still fails, check https://www.githubstatus.com.
-
-# error.templateSourceChecksumMismatch
-
-The %s starter source didn't match its expected checksum (expected %s, got %s).
-
-# error.templateSourceChecksumMismatch.actions
-
-- Run the command again; if it still fails, this plugin's pinned reference commit may need updating.
-
-# error.templateSourceMalformed
-
-The %s starter source download is invalid: %s.
-
-# error.templateSourceMalformed.actions
-
-- Run the command again; if it still fails, this plugin's pinned reference commit may need updating.
-
 # error.invalidSignal
 
 The telemetry signal "%s" isn't valid. Use a comma-separated list drawn from: %s.

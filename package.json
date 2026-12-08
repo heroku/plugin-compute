@@ -1,5 +1,5 @@
 {
-  "name": "@heroku/plugin-compute",
+  "name": "@salesforce/plugin-compute",
   "description": "CLI for Compute",
   "version": "0.5.1",
   "author": "Heroku",
@@ -19,7 +19,6 @@
   "devDependencies": {
     "@heroku-cli/test-utils": "2.1.1",
     "@oclif/plugin-command-snapshot": "^6.0.12",
-    "@salesforce/cli-plugins-testkit": "^5.3.93",
     "@types/node": "^22",
     "@types/sinon": "22.0.2",
     "@typescript-eslint/parser": "^8.72.2",
@@ -31,6 +30,7 @@
     "oclif": "^6.0.10",
     "openapi-typescript": "^7.13.0",
     "rimraf": "^6.1.4",
+    "sinon": "^17.0.2",
     "ts-node": "^10.9.2",
     "typescript": "^6.0.3",
     "vite": "^8",
@@ -123,7 +123,14 @@
     "@jsforce/jsforce-node": "^3.10.27",
     "typescript": "$typescript",
     "http-cache-semantics": "^4.3.0",
-    "basic-ftp": "^6.2.4"
+    "basic-ftp": "^6.2.4",
+    "@oclif/core": {
+      "minimatch": "^11.0.10"
+    },
+    "linkinator": {
+      "glob": "^14.0.6"
+    },
+    "eslint-plugin-import-x": "^4.19.0"
   },
   "exports": "./dist/index.js",
   "type": "module"

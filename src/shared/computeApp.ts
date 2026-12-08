@@ -16,12 +16,7 @@
 
 import {Messages} from '@salesforce/core';
 import {access} from 'node:fs/promises';
-import {
-  basename,
-  dirname,
-  join,
-  resolve,
-} from 'node:path';
+import {basename, join} from 'node:path';
 
 import {PLUGIN_NAME} from './plugin-name.js';
 
@@ -113,23 +108,4 @@ export function requireAppName(name: string | undefined): string {
   }
 
   return name;
-}
-
-// Nearest ancestor (or `start` itself) holding sfdx-project.json; falls back to `start` so a check
-// against the current directory still happens if the marker can't be found.
-export async function findProjectRoot(start: string): Promise<string> {
-  let dir = resolve(start);
-  for (;;) {
-    // eslint-disable-next-line no-await-in-loop -- each step depends on the previous miss
-    if (await pathExists(join(dir, 'sfdx-project.json'))) {
-      return dir;
-    }
-
-    const parent = dirname(dir);
-    if (parent === dir) {
-      return resolve(start);
-    }
-
-    dir = parent;
-  }
 }

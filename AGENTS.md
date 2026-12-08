@@ -2,7 +2,7 @@
 
 `@salesforce/plugin-compute` is a Salesforce CLI (`sf`) plugin, built on the
 oclif plugin framework and `@salesforce/sf-plugins-core`, that adds
-`sf compute deploy|display|generate|list|open app|get runtime-log|tail runtime-log|
+`sf compute deploy|display|list|open app|get runtime-log|tail runtime-log|
 get build-log|scale|list config|get config|set config|unset config|
 list telemetry-drain|display telemetry-drain` — commands
 for managing "compute apps"
@@ -100,13 +100,13 @@ nothing to fix at this layer.
   command." `sf compute display --name <app>` is the place for full
   single-app detail (description, external service registration, current
   build). Don't re-add `--verbose` to `list` without a fresh explicit ask.
-- The original four commands (deploy/display/generate/list) were audited
+- The original commands (deploy/display/list, plus the since-removed generate) were audited
   against the full Salesforce CLI Plugin Developer Guide
   (design-guidelines, conceptual-overview, patterns, flags, actions,
   common-actions, resources, topics, messages, interactivity, sub-actions).
   They match the canonical standard verbs in `common-actions.html`
   (list = simple table, display = full detail, deploy = push local source,
-  generate = scaffold). None of the four need interactive prompts or
+  generate = scaffold). None of them needed interactive prompts or
   sub-actions today. The commands added since (get runtime-log/tail
   runtime-log/get build-log/scale/list config/get config/set config/unset
   config/list telemetry-drain/display telemetry-drain) haven't been audited the
@@ -313,7 +313,3 @@ comment in `.github/workflows/ci.yml`, and regenerate the lockfile.
    (`oclif readme --multi` — both the README topic list and `docs/` are
    committed and kept in sync; the release pipeline regenerates them the
    same way).
-
-`test:nuts` (`**/*.nut.ts`, e.g. `test/commands/compute/generate.nut.ts`) are
-integration tests run separately via `npm run test:nuts` — not part of the
-default `npm test` chain.

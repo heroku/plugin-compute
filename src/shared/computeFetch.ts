@@ -19,7 +19,7 @@ import {EnvHttpProxyAgent, fetch as undiciFetch} from 'undici';
 const PROXY_VARS = ['HTTPS_PROXY', 'https_proxy', 'HTTP_PROXY', 'http_proxy'] as const;
 
 // Node's built-in fetch ignores HTTP(S)_PROXY, so behind a corporate proxy the plugin's direct
-// calls (starter-source download, log streaming) would fail while the rest of sf works. When a
+// calls (log streaming) would fail while the rest of sf works. When a
 // proxy variable is set, route through undici's env-aware agent (which also honors NO_PROXY);
 // otherwise use the built-in fetch unchanged.
 export function hasProxyEnv(env: NodeJS.ProcessEnv = process.env): boolean {

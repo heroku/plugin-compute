@@ -14,16 +14,14 @@
     "jszip": "^3.10.1",
     "open": "^11.0.4",
     "openapi-fetch": "^0.17.0",
-    "tar-stream": "^3.2.1",
     "undici": "^8.14.0"
   },
   "devDependencies": {
     "@heroku-cli/test-utils": "2.1.1",
     "@oclif/plugin-command-snapshot": "^6.0.12",
-    "@salesforce/cli-plugins-testkit": "^5.3.93",
-    "@typescript-eslint/parser": "^8.72.2",
     "@types/node": "^22",
     "@types/sinon": "22.0.2",
+    "@typescript-eslint/parser": "^8.72.2",
     "@vitest/coverage-v8": "^5.1.0",
     "@vitest/eslint-plugin": "^1.6.28",
     "eslint": "^10.14.0",
@@ -32,6 +30,7 @@
     "oclif": "^6.0.10",
     "openapi-typescript": "^7.13.0",
     "rimraf": "^6.1.4",
+    "sinon": "^17.0.2",
     "ts-node": "^10.9.2",
     "typescript": "^6.0.3",
     "vite": "^8",
@@ -112,7 +111,6 @@
     "test:json-schema": "node --loader ts-node/esm --no-warnings=ExperimentalWarning ./bin/dev.js schema:compare",
     "//test": "The test:command-reference gate was removed from this chain until @salesforce/plugin-command-reference can be reinstalled without its vulnerable transitive deps; see AGENTS.md for restore steps.",
     "test": "npm run test:compile && npm run test:only && npm run test:deprecation-policy && npm run test:json-schema && npm run link-check",
-    "test:nuts": "vitest run --config vitest.nut.config.ts",
     "prepare": "npm run build && oclif manifest",
     "prepack": "npm shrinkwrap",
     "postpack": "rimraf oclif.manifest.json npm-shrinkwrap.json"

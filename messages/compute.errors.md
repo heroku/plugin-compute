@@ -9,14 +9,6 @@ namespace must be 15 characters or fewer.
 
 The name "%s" is too long. A compute app's name can be at most %s characters (not counting a namespace).
 
-# error.outputDirOutsideProject
-
-The output directory %s is outside the current project (%s). Choose a directory inside the project.
-
-# error.outputDirNotDirectory
-
-The output directory %s exists but isn't a directory. Choose a different --output-dir.
-
 # error.cannotResolveAppName
 
 Couldn't determine which compute app to use.
@@ -178,31 +170,6 @@ Compute app %s doesn't have an Elastic Compute app ID yet.
 # error.configVarNotFound.actions
 
 - Run sf compute list config --name <name> --target-org <org> to see the app's current config vars.
-
-# error.templateSourceFetchFailed
-
-Couldn't fetch the %s starter source: %s
-
-# error.templateSourceFetchFailed.actions
-
-- Check your network connection to github.com and codeload.github.com.
-- Run the command again; if it still fails, check https://www.githubstatus.com.
-
-# error.templateSourceChecksumMismatch
-
-The %s starter source didn't match its expected checksum (expected %s, got %s).
-
-# error.templateSourceChecksumMismatch.actions
-
-- Run the command again; if it still fails, this plugin's pinned reference commit may need updating.
-
-# error.templateSourceMalformed
-
-The %s starter source download is invalid: %s.
-
-# error.templateSourceMalformed.actions
-
-- Run the command again; if it still fails, this plugin's pinned reference commit may need updating.
 
 # error.invalidSignal
 

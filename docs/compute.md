@@ -8,7 +8,6 @@ Manage Elastic Compute apps. (Beta)
 * [`sf compute deploy`](#sf-compute-deploy)
 * [`sf compute display`](#sf-compute-display)
 * [`sf compute display telemetry-drain ID`](#sf-compute-display-telemetry-drain-id)
-* [`sf compute generate`](#sf-compute-generate)
 * [`sf compute get build-log`](#sf-compute-get-build-log)
 * [`sf compute get config [KEY]`](#sf-compute-get-config-key)
 * [`sf compute get runtime-log`](#sf-compute-get-runtime-log)
@@ -222,63 +221,6 @@ EXAMPLES
 ```
 
 _See code: [src/commands/compute/display/telemetry-drain.ts](https://github.com/heroku/plugin-compute/blob/v0.5.2/src/commands/compute/display/telemetry-drain.ts)_
-
-## `sf compute generate`
-
-Scaffold a new compute app into your Salesforce DX project.
-
-```
-USAGE
-  $ sf compute generate -n <value> [--json] [--flags-dir <value>] [-d <value>] [-l node|python]
-
-FLAGS
-  -d, --output-dir=<value>  [default: force-app/main/default/computeApps] Directory to create the app in.
-  -l, --language=<option>   [default: node] Language to scaffold the starter project in.
-                            <options: node|python>
-  -n, --name=<value>        (required) Name for the new compute app. Use <namespace>\_\_<developerName> to scaffold
-                            it under a namespace.
-
-GLOBAL FLAGS
-  --flags-dir=<value>  Import flag values from a directory.
-  --json               Format output as json.
-
-DESCRIPTION
-  Scaffold a new compute app into your Salesforce DX project.
-
-  Creates the app directory under force-app/main/default/computeApps/<name>/ (or
-  --output-dir) with a compute metadata file, a Procfile, a project.toml, and
-  starter source in the language you choose with --language. No org is
-  contacted, but this command does fetch the starter source for the chosen
-  language from the AppLink reference app on GitHub, so it requires
-  outbound network access.
-
-  This command is deprecated but still works. When you move to sf template generate
-  project --template compute, note that --language no longer defaults to node: the
-  replacement's --compute-language flag makes the language an explicit choice.
-
-EXAMPLES
-  Scaffold a Node.js compute app named CreditRatingScorer:
-
-    $ sf compute generate --name CreditRatingScorer
-
-  Scaffold a Python compute app into a custom directory:
-
-    $ sf compute generate --name ReceiptOcr --language python --output-dir \
-      force-app/main/default/computeApps/scorers
-
-FLAG DESCRIPTIONS
-  -d, --output-dir=<value>  Directory to create the app in.
-
-    Defaults to force-app/main/default/computeApps. The app itself is created in a
-    subdirectory named after --name.
-
-  -l, --language=node|python  Language to scaffold the starter project in.
-
-    Compute apps can run any language Elastic Compute supports, but generate
-    currently scaffolds starters for node and python only.
-```
-
-_See code: [src/commands/compute/generate.ts](https://github.com/heroku/plugin-compute/blob/v0.5.2/src/commands/compute/generate.ts)_
 
 ## `sf compute get build-log`
 

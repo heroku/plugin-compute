@@ -40,10 +40,17 @@ export type ComputeGenerateResult = {
   path: string;
 };
 
+// Command from @salesforce/plugin-templates (bundled with sf 2.162.6 and later) that replaces this one.
+const TEMPLATE_COMMAND_ID = 'template:generate:compute';
+const DEFAULT_OUTPUT_DIR = 'force-app/main/default/computeApps';
+
+// What `sf template generate compute` returns (plugin-templates' CreateOutput).
+type TemplateGenerateResult = {created: string[]; outputDir: string};
+
 export default class Generate extends SfCommand<ComputeGenerateResult> {
   // oclif's Command lifecycle prints the warning from state + deprecationOptions; don't also this.warn().
   public static readonly deprecationOptions = {
-    to: 'template generate project',
+    to: 'template generate compute',
     message: messages.getMessage('deprecation.message'),
   };
 
@@ -62,7 +69,7 @@ export default class Generate extends SfCommand<ComputeGenerateResult> {
       char: 'd',
       summary: messages.getMessage('flags.output-dir.summary'),
       description: messages.getMessage('flags.output-dir.description'),
-      default: 'force-app/main/default/computeApps',
+      default: DEFAULT_OUTPUT_DIR,
     }),
     language: Flags.string({
       char: 'l',
@@ -72,6 +79,9 @@ export default class Generate extends SfCommand<ComputeGenerateResult> {
       default: 'node',
     }),
   };
+
+  // Hidden from help: users should run `sf template generate compute`. Kept so existing scripts still work.
+  public static readonly hidden = true;
 
   public static readonly requiresProject = true;
 
@@ -83,6 +93,19 @@ export default class Generate extends SfCommand<ComputeGenerateResult> {
     const {flags} = await this.parse(Generate);
     const {name} = flags;
     const language = flags.language as Language;
+
+    // Prefer the replacement when this sf install has it; otherwise fall back to the built-in generator below.
+    if (this.config.findCommand(TEMPLATE_COMMAND_ID)) {
+      const argv = ['--name', name, '--compute-language', language];
+      if (flags['output-dir'] !== DEFAULT_OUTPUT_DIR) {
+        argv.push('--output-dir', flags['output-dir']);
+      }
+
+      const created = await this.config.runCommand<TemplateGenerateResult>(TEMPLATE_COMMAND_ID, argv);
+      return {
+        name, path: join(created.outputDir, name), language, files: created.created,
+      };
+    }
 
     validateName(name);
 

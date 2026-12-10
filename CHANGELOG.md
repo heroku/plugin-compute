@@ -2,6 +2,13 @@
 
 All notable changes to `@heroku/plugin-compute` are documented here.
 
+## [0.5.3](https://github.com/heroku/plugin-compute/compare/plugin-compute-v0.5.2...plugin-compute-v0.5.3) (2026-12-10)
+
+
+### Code Refactoring
+
+* hide compute generate and delegate to sf template generate compute @W-25147385@ ([#119](https://github.com/heroku/plugin-compute/issues/119)) ([0dbd9a2](https://github.com/heroku/plugin-compute/commit/0dbd9a2f666bf08392ece2abb06fdffe776ed160))
+
 ## [0.5.2](https://github.com/heroku/plugin-compute/compare/plugin-compute-v0.5.1...plugin-compute-v0.5.2) (2026-12-08)
 
 

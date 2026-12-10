@@ -143,7 +143,7 @@ nothing to fix at this layer.
   Corollary: deleting the alias would NOT break the old ids (they'd just
   resolve silently, no warning); truly retiring the old grammar would mean
   turning OFF flexibleTaxonomy, which we don't want. The old ids are hidden
-  from `--help` and `docs/` (the per-command page and its `ALIASES` block both
+  from `--help` and the README reference (the per-command section and its `ALIASES` block both
   disappear). The deprecation warning still fires for a hidden alias because
   `@oclif/core`'s
   `warnIfCommandDeprecated()` checks `[...aliases, ...hiddenAliases]`. Under
@@ -309,10 +309,10 @@ comment in `.github/workflows/ci.yml`, and regenerate the lockfile.
 5. If step 4 flags drift, regenerate per the section above, then re-run step
    4 to confirm green.
 6. `env -u NODE_ENV npm run docs:generate` to regenerate README.md's
-   `<!-- commands -->` section and the per-command pages under `docs/`
-   (`oclif readme --multi` — both the README topic list and `docs/` are
-   committed and kept in sync; the release pipeline regenerates them the
-   same way).
+   `<!-- commands -->` section (`oclif readme`; the command reference lives in
+   the README, there is no `docs/` folder). The `version` script runs the same
+   step, and CI's `npm run docs:check` fails if the committed README is stale
+   (it ignores the `/blob/v<version>/` source links, which release-please bumps).
 
 `test:nuts` (`**/*.nut.ts`, e.g. `test/commands/compute/generate.nut.ts`) are
 integration tests run separately via `npm run test:nuts` — not part of the

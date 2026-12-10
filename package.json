@@ -102,7 +102,7 @@
     "build": "tsc -p . --pretty --incremental",
     "manifest": "oclif manifest",
     "readme": "oclif readme",
-    "docs:generate": "npm run build && npm run manifest && oclif readme --output-dir docs --multi",
+    "docs:generate": "npm run build && npm run manifest && oclif readme",
     "generate:types": "openapi-typescript api-specs/salesforce-connect-compute.yaml -o src/generated/salesforce-connect-compute.d.ts && openapi-typescript api-specs/heroku-platform-api.yaml -o src/generated/heroku-platform-api.d.ts",
     "lint": "eslint src test --color --cache --cache-location .eslintcache",
     "link-check": "node -e \"process.exit(process.env.CI ? 0 : 1)\" || linkinator \"**/*.md\" --skip \"CHANGELOG.md|node_modules|test/|confluence.internal.salesforce.com|my.salesforce.com|localhost|%s\" --markdown --retry --directory-listing --verbosity error",
@@ -115,7 +115,9 @@
     "test:nuts": "vitest run --config vitest.nut.config.ts",
     "prepare": "npm run build && oclif manifest",
     "prepack": "npm shrinkwrap",
-    "postpack": "rimraf oclif.manifest.json npm-shrinkwrap.json"
+    "postpack": "rimraf oclif.manifest.json npm-shrinkwrap.json",
+    "docs:check": "npm run docs:generate && git diff --exit-code -I\"/blob/v[0-9]\" README.md",
+    "version": "oclif readme && git add README.md"
   },
   "publishConfig": {
     "access": "public"

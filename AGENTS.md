@@ -2,7 +2,7 @@
 
 `@salesforce/plugin-compute` is a Salesforce CLI (`sf`) plugin, built on the
 oclif plugin framework and `@salesforce/sf-plugins-core`, that adds
-`sf compute deploy|display|generate|list|open app|get runtime-log|tail runtime-log|
+`sf compute display|generate|list|open app|get runtime-log|tail runtime-log|
 get build-log|scale|list config|get config|set config|unset config|
 list telemetry-drain|display telemetry-drain` — commands
 for managing "compute apps"
@@ -56,11 +56,6 @@ nothing to fix at this layer.
 
 ## Design decisions already made (don't re-litigate without a fresh explicit ask)
 
-- **`sf compute deploy` is a migration-only error.** It performs no project,
-  source, org, Connect API, or Metadata API work. It accepts the former
-  `--target-org` and `--source-dir` flags without resolving them, then directs
-  users to install `@salesforce/plugin-deploy-retrieve@compute` and use a
-  scoped `sf project deploy start` command.
 - **`sf compute open app` (design notes).**
   - *Domain:* the Compute Dashboard is an LWR site
     (`/lwr/application/heroku-compute_for_salesforce_dashboard[/apps/<DeveloperName>]`; the segment is the app's DeveloperName, resolved by a narrow tooling query that also requires `ExternalAppIdentifier`: no runtime app id means no dashboard page, so the command errors instead of opening an "app unavailable" page).
@@ -191,8 +186,8 @@ gate. (`test/tsconfig.json` is not read by that tool and may keep comments.)
 Rationale for the non-obvious compiler options (kept here since the file can't
 hold comments): `module`/`moduleResolution: NodeNext` tracks current Node
 resolution semantics, fitting the `engines.node >=22` floor; `resolveJsonModule`
-is required because `@salesforce/source-deploy-retrieve`'s own `.d.ts` imports a
-co-located `.json` registry; `skipLibCheck` skips third-party `.d.ts` we don't
+was needed for `@salesforce/source-deploy-retrieve`'s `.d.ts` (a co-located `.json`
+registry) while that was a dependency, and is left on; `skipLibCheck` skips third-party `.d.ts` we don't
 own (e.g. `@salesforce/core`'s `.d.ts` references `pino.TransportSingleOptions`,
 which the resolved `pino` types no longer export) — see the `min-release-age`
 section below. `ts-node.esm` is for `bin/dev.js` and the snapshot/schema steps.

@@ -107,22 +107,6 @@
     },
     {
         "alias": [],
-        "command": "compute:deploy",
-        "flagAliases": [],
-        "flagChars": [
-            "d",
-            "o"
-        ],
-        "flags": [
-            "flags-dir",
-            "json",
-            "source-dir",
-            "target-org"
-        ],
-        "plugin": "@salesforce/plugin-compute"
-    },
-    {
-        "alias": [],
         "command": "compute:display",
         "flagAliases": [],
         "flagChars": [

@@ -5,7 +5,6 @@ Manage Elastic Compute apps. (Beta)
 
 * [`sf compute create telemetry-drain`](#sf-compute-create-telemetry-drain)
 * [`sf compute delete telemetry-drain ID`](#sf-compute-delete-telemetry-drain-id)
-* [`sf compute deploy`](#sf-compute-deploy)
 * [`sf compute display`](#sf-compute-display)
 * [`sf compute display telemetry-drain ID`](#sf-compute-display-telemetry-drain-id)
 * [`sf compute get build-log`](#sf-compute-get-build-log)
@@ -115,34 +114,6 @@ EXAMPLES
 ```
 
 _See code: [src/commands/compute/delete/telemetry-drain.ts](https://github.com/heroku/plugin-compute/blob/v0.5.3/src/commands/compute/delete/telemetry-drain.ts)_
-
-## `sf compute deploy`
-
-Show how to deploy a compute app.
-
-```
-USAGE
-  $ sf compute deploy [--json] [--flags-dir <value>]
-
-GLOBAL FLAGS
-  --flags-dir=<value>  Import flag values from a directory.
-  --json               Format output as json.
-
-DESCRIPTION
-  Show how to deploy a compute app.
-
-  This command no longer deploys compute apps. Install the Compute variant of
-  the deploy-retrieve plugin and use project deploy start from your Salesforce
-  DX project instead.
-
-EXAMPLES
-  Install the plugin and deploy a compute app:
-
-    $ sf plugins install @salesforce/plugin-deploy-retrieve@compute
-    $ sf project deploy start --metadata ComputeApp:my_app --target-org my-org
-```
-
-_See code: [src/commands/compute/deploy.ts](https://github.com/heroku/plugin-compute/blob/v0.5.3/src/commands/compute/deploy.ts)_
 
 ## `sf compute display`
 

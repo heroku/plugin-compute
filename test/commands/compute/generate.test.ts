@@ -130,7 +130,7 @@ describe('compute generate', () => {
 
   describe('when sf template generate compute is available', () => {
     // Minimal structural types: sinon isn't a direct dependency, so its stub types can't be imported.
-    let findCommand: {calledWith: (...args: unknown[]) => boolean};
+    let findCommand: {calledWith: (id: string) => boolean};
     let runCommand: {firstCall: {args: unknown[]}};
 
     beforeEach(() => {

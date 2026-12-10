@@ -1,3 +1,4 @@
+import {Config} from '@oclif/core';
 import {TestContext} from '@salesforce/core/testSetup';
 import {stubSfCommandUx} from '@salesforce/sf-plugins-core';
 /*
@@ -118,12 +119,79 @@ describe('compute generate', () => {
     $$.restore();
   });
 
-  it('is deprecated in favor of sf template generate project', () => {
+  it('is deprecated and hidden in favor of sf template generate compute', () => {
     expect(Generate.state).toBe('deprecated');
-    expect(Generate.deprecationOptions?.to).toBe('template generate project');
+    expect(Generate.hidden).toBe(true);
+    expect(Generate.deprecationOptions?.to).toBe('template generate compute');
     expect(Generate.deprecationOptions?.message).toBe(
-      'This command will be available as sf template generate project --template compute in version 1.0.0 of plugin-compute.',
+      'Use sf template generate compute instead. This command will be removed in a future version of plugin-compute.',
     );
+  });
+
+  describe('when sf template generate compute is available', () => {
+    // Minimal structural types: sinon isn't a direct dependency, so its stub types can't be imported.
+    let findCommand: {calledWith: (...args: unknown[]) => boolean};
+    let runCommand: {firstCall: {args: unknown[]}};
+
+    beforeEach(() => {
+      findCommand = $$.SANDBOX.stub(Config.prototype, 'findCommand').returns({} as never);
+      runCommand = $$.SANDBOX.stub(Config.prototype, 'runCommand').resolves({
+        created: ['force-app/main/default/computeApps/Delegated/Procfile'],
+        outputDir: 'force-app/main/default/computeApps',
+      });
+    });
+
+    it('delegates to it, mapping --language to --compute-language', async () => {
+      const result = await Generate.run(['--name', 'Delegated', '--language', 'python']);
+
+      expect(findCommand.calledWith('template:generate:compute')).toBe(true);
+      expect(runCommand.firstCall.args).toEqual([
+        'template:generate:compute',
+        ['--name', 'Delegated', '--compute-language', 'python'],
+      ]);
+      expect(result).toEqual({
+        name: 'Delegated',
+        path: join('force-app/main/default/computeApps', 'Delegated'),
+        language: 'python',
+        files: ['force-app/main/default/computeApps/Delegated/Procfile'],
+      });
+    });
+
+    it('keeps the old node default for --language', async () => {
+      await Generate.run(['--name', 'Delegated']);
+
+      expect(runCommand.firstCall.args[1]).toEqual(['--name', 'Delegated', '--compute-language', 'node']);
+    });
+
+    it('passes a custom --output-dir through', async () => {
+      await Generate.run(['--name', 'Delegated', '--output-dir', 'force-app/other/computeApps']);
+
+      expect(runCommand.firstCall.args[1]).toEqual([
+        '--name',
+        'Delegated',
+        '--compute-language',
+        'node',
+        '--output-dir',
+        'force-app/other/computeApps',
+      ]);
+    });
+
+    it('does not fetch the reference app or write files itself', async () => {
+      const fetchSpy = $$.SANDBOX.spy(Generate, 'fetchTemplateSource');
+
+      await Generate.run(['--name', 'Delegated']);
+
+      expect(fetchSpy.called).toBe(false);
+    });
+  });
+
+  it('falls back to the built-in generator when the template command is missing', async () => {
+    $$.SANDBOX.stub(Config.prototype, 'findCommand').returns(undefined);
+    const runCommand = $$.SANDBOX.spy(Config.prototype, 'runCommand');
+
+    await Generate.run(['--name', 'FallsBack']);
+
+    expect(runCommand.called).toBe(false);
   });
 
   it('emits the deprecation warning exactly once at runtime', async () => {

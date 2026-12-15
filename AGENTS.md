@@ -56,6 +56,7 @@ nothing to fix at this layer.
 
 ## Design decisions already made (don't re-litigate without a fresh explicit ask)
 
+- **`sf compute deploy` was removed (W-24981492).** Don't re-add it; the migration steps live in the README.
 - **`sf compute open app` (design notes).**
   - *Domain:* the Compute Dashboard is an LWR site
     (`/lwr/application/heroku-compute_for_salesforce_dashboard[/apps/<DeveloperName>]`; the segment is the app's DeveloperName, resolved by a narrow tooling query that also requires `ExternalAppIdentifier`: no runtime app id means no dashboard page, so the command errors instead of opening an "app unavailable" page).
@@ -179,16 +180,14 @@ error and falls back to a hard-coded default `outDir: 'lib'`. While `outDir` was
 `lib` that wrong default happened to match, so a commented tsconfig "worked by
 accident"; with `outDir: 'dist'` the `dist`→`src` path map fails, the tool reads
 the compiled `.js`, and `schema:compare` dies with
-`No return type found for file …/dist/commands/compute/deploy.js`. So any `//`
+`No return type found for file …/dist/commands/compute/list.js`. So any `//`
 comment re-added to the root `tsconfig.json` will silently re-break the schema
 gate. (`test/tsconfig.json` is not read by that tool and may keep comments.)
 
 Rationale for the non-obvious compiler options (kept here since the file can't
 hold comments): `module`/`moduleResolution: NodeNext` tracks current Node
-resolution semantics, fitting the `engines.node >=22` floor; `resolveJsonModule`
-was needed for `@salesforce/source-deploy-retrieve`'s `.d.ts` (a co-located `.json`
-registry) while that was a dependency, and is left on; `skipLibCheck` skips third-party `.d.ts` we don't
-own (e.g. `@salesforce/core`'s `.d.ts` references `pino.TransportSingleOptions`,
+resolution semantics, fitting the `engines.node >=22` floor; `skipLibCheck`
+skips third-party `.d.ts` we don't own (e.g. `@salesforce/core`'s `.d.ts` references `pino.TransportSingleOptions`,
 which the resolved `pino` types no longer export) — see the `min-release-age`
 section below. `ts-node.esm` is for `bin/dev.js` and the snapshot/schema steps.
 

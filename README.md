@@ -122,7 +122,7 @@ sf plugins
 
 ## Migrating from `sf compute deploy` and `sf compute source retrieve`
 
-`sf compute deploy` and `sf compute source retrieve` no longer deploy or retrieve compute apps. They still exist so existing scripts get these steps instead of a "command not found" error. Use the Compute variant of the deploy-retrieve plugin from your Salesforce DX project:
+`sf compute deploy` has been removed. `sf compute source retrieve` no longer retrieves compute apps; it still exists only to print these migration steps instead of a "command not found" error. Use the Compute variant of the deploy-retrieve plugin from your Salesforce DX project:
 
 ```sh
 sf plugins install @salesforce/plugin-deploy-retrieve@compute

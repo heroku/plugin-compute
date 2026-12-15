@@ -20,6 +20,8 @@ jobs:
           node-version: 22.x
       - run: npm ci
       - run: npm run lint
+      - name: command reference is up to date
+        run: npm run docs:check
 
   # Cross-platform gate: `npm test` runs compile, the vitest unit tests, the oclif
   # snapshot/schema gates, and link-check. Lint is a separate job.

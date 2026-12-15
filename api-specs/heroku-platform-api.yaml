@@ -4,8 +4,9 @@ info:
   description: >-
     Subset of the Heroku Platform API that the `sf compute` CLI may invoke
     directly, or that a mirrored Salesforce Connect resource may wrap on the
-    CLI's behalf. Scoped to the resources needed by `sf compute deploy`,
-    `build output`, `display`, `logs`, and `scale`: App, Build, Config Vars,
+    CLI's behalf. Scoped to the resources needed by the commands that still use it
+    (`display`, `scale`, `get build-log`, `get`/`tail runtime-log`, config, and
+    telemetry-drain): App, Build, Config Vars,
     Dyno, Formation, Log Session, Release, Slug, Source, and OAuth Token
     (token exchange fallback only -- the primary auth path is the Salesforce
     Connect API). `sf compute source retrieve` is NOT covered here -- it's a

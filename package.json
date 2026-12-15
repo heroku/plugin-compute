@@ -9,11 +9,8 @@
     "@salesforce/core": "^9.4.6",
     "@salesforce/kit": "^4.0.8",
     "@salesforce/sf-plugins-core": "^13.0.8",
-    "@salesforce/source-deploy-retrieve": "^13.8.3",
     "form-data": "^4.0.6",
-    "jszip": "^3.10.1",
     "open": "^11.0.4",
-    "openapi-fetch": "^0.17.0",
     "tar-stream": "^3.2.1",
     "undici": "^8.14.0"
   },
@@ -125,7 +122,6 @@
     "@jsforce/jsforce-node": "^3.10.27",
     "typescript": "$typescript",
     "http-cache-semantics": "^4.3.0",
-    "basic-ftp": "^6.2.4",
     "@oclif/core": {
       "minimatch": "^11.0.10"
     },

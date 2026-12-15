@@ -100,9 +100,8 @@ export async function pathExists(path: string): Promise<boolean> {
   }
 }
 
-// The same "does this look like a compute app's own directory" check deploy.ts uses to derive
-// its app name from cwd, reused here as the last resort in the --name/COMPUTE_APP_NAME/directory
-// fallback chain shared by every other command that takes --name.
+// The "does this look like a compute app's own directory" check, used as the last resort in the
+// --name/COMPUTE_APP_NAME/directory fallback chain shared by every command that takes --name.
 export async function resolveComputeAppNameFromDir(dir: string): Promise<string | undefined> {
   const name = basename(dir);
   return (await pathExists(join(dir, `${name}.computeApp-meta.xml`))) ? name : undefined;

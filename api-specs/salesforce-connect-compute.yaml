@@ -6,8 +6,9 @@ info:
     against a target org. Sourced from the `heroku-integration-connect-api`
     module in core (ComputeSourceUploadRepresentation.java,
     IComputeSourceUploadResource.java). Covers the deployment bundle source
-    upload/download used by `sf compute deploy` and `sf compute source
-    retrieve`; add further Compute Connect resources here as they land in
+    upload/download resources; no `sf compute` command calls them now that
+    `sf compute deploy` is removed and `sf compute source retrieve` only prints
+    migration steps. Add further Compute Connect resources here as they land in
     core. The build log lookup (`sf compute get build-log`), log session
     creation (`sf compute get runtime-log` / `sf compute tail runtime-log`),
     and dyno formation update (`sf compute scale`) have all moved off Connect

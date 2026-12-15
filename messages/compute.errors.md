@@ -45,15 +45,6 @@ Couldn't reach the Salesforce Connect API: %s
 
 - Ask your Salesforce admin to grant you the Develop Compute permission (PermissionsDevelopCompute), then run the command again.
 
-# error.metadataDeployFailed
-
-Couldn't deploy metadata for compute app %s: %s
-
-# error.metadataDeployFailed.actions
-
-- Check the error detail above for the specific component failure.
-- Fix the issue and run the deploy again.
-
 # error.appNotFoundInOrg
 
 No compute app named %s was found in the org. It may not have been deployed yet, or it was deployed under a different name.

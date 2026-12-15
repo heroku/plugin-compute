@@ -142,10 +142,8 @@ sf project retrieve start --metadata ComputeApp:<app-name> --target-org <org>
 <!-- commands -->
 * [`sf compute create telemetry-drain`](#sf-compute-create-telemetry-drain)
 * [`sf compute delete telemetry-drain ID`](#sf-compute-delete-telemetry-drain-id)
-* [`sf compute deploy`](#sf-compute-deploy)
 * [`sf compute display`](#sf-compute-display)
 * [`sf compute display telemetry-drain ID`](#sf-compute-display-telemetry-drain-id)
-* [`sf compute generate`](#sf-compute-generate)
 * [`sf compute get build-log`](#sf-compute-get-build-log)
 * [`sf compute get config [KEY]`](#sf-compute-get-config-key)
 * [`sf compute get runtime-log`](#sf-compute-get-runtime-log)
@@ -213,7 +211,7 @@ FLAG DESCRIPTIONS
     terminal or --json output; header keys are preserved with redacted values.
 ```
 
-_See code: [src/commands/compute/create/telemetry-drain.ts](https://github.com/heroku/plugin-compute/blob/v0.5.1/src/commands/compute/create/telemetry-drain.ts)_
+_See code: [src/commands/compute/create/telemetry-drain.ts](https://github.com/heroku/plugin-compute/blob/v0.5.3/src/commands/compute/create/telemetry-drain.ts)_
 
 ## `sf compute delete telemetry-drain ID`
 
@@ -252,35 +250,7 @@ EXAMPLES
     $ sf compute delete telemetry-drain 01234567-89ab-cdef-0123-456789abcdef --target-org my-org --no-prompt
 ```
 
-_See code: [src/commands/compute/delete/telemetry-drain.ts](https://github.com/heroku/plugin-compute/blob/v0.5.1/src/commands/compute/delete/telemetry-drain.ts)_
-
-## `sf compute deploy`
-
-Show how to deploy a compute app.
-
-```
-USAGE
-  $ sf compute deploy [--json] [--flags-dir <value>]
-
-GLOBAL FLAGS
-  --flags-dir=<value>  Import flag values from a directory.
-  --json               Format output as json.
-
-DESCRIPTION
-  Show how to deploy a compute app.
-
-  This command no longer deploys compute apps. Install the Compute variant of
-  the deploy-retrieve plugin and use project deploy start from your Salesforce
-  DX project instead.
-
-EXAMPLES
-  Install the plugin and deploy a compute app:
-
-    $ sf plugins install @salesforce/plugin-deploy-retrieve@compute
-    $ sf project deploy start --metadata ComputeApp:my_app --target-org my-org
-```
-
-_See code: [src/commands/compute/deploy.ts](https://github.com/heroku/plugin-compute/blob/v0.5.1/src/commands/compute/deploy.ts)_
+_See code: [src/commands/compute/delete/telemetry-drain.ts](https://github.com/heroku/plugin-compute/blob/v0.5.3/src/commands/compute/delete/telemetry-drain.ts)_
 
 ## `sf compute display`
 
@@ -325,7 +295,7 @@ EXAMPLES
     $ sf compute display --name CreditRatingScorer --target-org my-org --verbose
 ```
 
-_See code: [src/commands/compute/display.ts](https://github.com/heroku/plugin-compute/blob/v0.5.1/src/commands/compute/display.ts)_
+_See code: [src/commands/compute/display.ts](https://github.com/heroku/plugin-compute/blob/v0.5.3/src/commands/compute/display.ts)_
 
 ## `sf compute display telemetry-drain ID`
 
@@ -358,64 +328,7 @@ EXAMPLES
     $ sf compute display telemetry-drain 01234567-89ab-cdef-0123-456789abcdef --target-org my-org
 ```
 
-_See code: [src/commands/compute/display/telemetry-drain.ts](https://github.com/heroku/plugin-compute/blob/v0.5.1/src/commands/compute/display/telemetry-drain.ts)_
-
-## `sf compute generate`
-
-Scaffold a new compute app into your Salesforce DX project.
-
-```
-USAGE
-  $ sf compute generate -n <value> [--json] [--flags-dir <value>] [-d <value>] [-l node|python]
-
-FLAGS
-  -d, --output-dir=<value>  [default: force-app/main/default/computeApps] Directory to create the app in.
-  -l, --language=<option>   [default: node] Language to scaffold the starter project in.
-                            <options: node|python>
-  -n, --name=<value>        (required) Name for the new compute app. Use <namespace>\_\_<developerName> to scaffold
-                            it under a namespace.
-
-GLOBAL FLAGS
-  --flags-dir=<value>  Import flag values from a directory.
-  --json               Format output as json.
-
-DESCRIPTION
-  Scaffold a new compute app into your Salesforce DX project.
-
-  Creates the app directory under force-app/main/default/computeApps/<name>/ (or
-  --output-dir) with a compute metadata file, a Procfile, a project.toml, and
-  starter source in the language you choose with --language. No org is
-  contacted, but this command does fetch the starter source for the chosen
-  language from the AppLink reference app on GitHub, so it requires
-  outbound network access.
-
-  This command is deprecated but still works. When you move to sf template generate
-  project --template compute, note that --language no longer defaults to node: the
-  replacement's --compute-language flag makes the language an explicit choice.
-
-EXAMPLES
-  Scaffold a Node.js compute app named CreditRatingScorer:
-
-    $ sf compute generate --name CreditRatingScorer
-
-  Scaffold a Python compute app into a custom directory:
-
-    $ sf compute generate --name ReceiptOcr --language python --output-dir \
-      force-app/main/default/computeApps/scorers
-
-FLAG DESCRIPTIONS
-  -d, --output-dir=<value>  Directory to create the app in.
-
-    Defaults to force-app/main/default/computeApps. The app itself is created in a
-    subdirectory named after --name.
-
-  -l, --language=node|python  Language to scaffold the starter project in.
-
-    Compute apps can run any language Elastic Compute supports, but generate
-    currently scaffolds starters for node and python only.
-```
-
-_See code: [src/commands/compute/generate.ts](https://github.com/heroku/plugin-compute/blob/v0.5.1/src/commands/compute/generate.ts)_
+_See code: [src/commands/compute/display/telemetry-drain.ts](https://github.com/heroku/plugin-compute/blob/v0.5.3/src/commands/compute/display/telemetry-drain.ts)_
 
 ## `sf compute get build-log`
 
@@ -457,7 +370,7 @@ EXAMPLES
     $ sf compute get build-log --name CreditRatingScorer --target-org my-org
 ```
 
-_See code: [src/commands/compute/get/build-log.ts](https://github.com/heroku/plugin-compute/blob/v0.5.1/src/commands/compute/get/build-log.ts)_
+_See code: [src/commands/compute/get/build-log.ts](https://github.com/heroku/plugin-compute/blob/v0.5.3/src/commands/compute/get/build-log.ts)_
 
 ## `sf compute get config [KEY]`
 
@@ -497,7 +410,7 @@ EXAMPLES
     $ sf compute get config STRIPE_KEY LOG_LEVEL --name CreditRatingScorer --target-org my-org
 ```
 
-_See code: [src/commands/compute/get/config.ts](https://github.com/heroku/plugin-compute/blob/v0.5.1/src/commands/compute/get/config.ts)_
+_See code: [src/commands/compute/get/config.ts](https://github.com/heroku/plugin-compute/blob/v0.5.3/src/commands/compute/get/config.ts)_
 
 ## `sf compute get runtime-log`
 
@@ -555,7 +468,7 @@ EXAMPLES
     $ sf compute get runtime-log --name CreditRatingScorer --num 500 --target-org my-org
 ```
 
-_See code: [src/commands/compute/get/runtime-log.ts](https://github.com/heroku/plugin-compute/blob/v0.5.1/src/commands/compute/get/runtime-log.ts)_
+_See code: [src/commands/compute/get/runtime-log.ts](https://github.com/heroku/plugin-compute/blob/v0.5.3/src/commands/compute/get/runtime-log.ts)_
 
 ## `sf compute list`
 
@@ -591,7 +504,7 @@ EXAMPLES
     $ sf compute list --target-org my-org
 ```
 
-_See code: [src/commands/compute/list.ts](https://github.com/heroku/plugin-compute/blob/v0.5.1/src/commands/compute/list.ts)_
+_See code: [src/commands/compute/list.ts](https://github.com/heroku/plugin-compute/blob/v0.5.3/src/commands/compute/list.ts)_
 
 ## `sf compute list config`
 
@@ -633,7 +546,7 @@ EXAMPLES
     $ sf compute list config --name CreditRatingScorer --target-org my-org
 ```
 
-_See code: [src/commands/compute/list/config.ts](https://github.com/heroku/plugin-compute/blob/v0.5.1/src/commands/compute/list/config.ts)_
+_See code: [src/commands/compute/list/config.ts](https://github.com/heroku/plugin-compute/blob/v0.5.3/src/commands/compute/list/config.ts)_
 
 ## `sf compute list telemetry-drain`
 
@@ -669,7 +582,7 @@ EXAMPLES
     $ sf compute list telemetry-drain --name CreditRatingScorer --target-org my-org
 ```
 
-_See code: [src/commands/compute/list/telemetry-drain.ts](https://github.com/heroku/plugin-compute/blob/v0.5.1/src/commands/compute/list/telemetry-drain.ts)_
+_See code: [src/commands/compute/list/telemetry-drain.ts](https://github.com/heroku/plugin-compute/blob/v0.5.3/src/commands/compute/list/telemetry-drain.ts)_
 
 ## `sf compute open app [ROUTE]`
 
@@ -738,7 +651,7 @@ EXAMPLES
     $ sf compute open app --name CreditRatingScorer --target-org my-org --url-only
 ```
 
-_See code: [src/commands/compute/open/app.ts](https://github.com/heroku/plugin-compute/blob/v0.5.1/src/commands/compute/open/app.ts)_
+_See code: [src/commands/compute/open/app.ts](https://github.com/heroku/plugin-compute/blob/v0.5.3/src/commands/compute/open/app.ts)_
 
 ## `sf compute scale`
 
@@ -793,7 +706,7 @@ EXAMPLES
     $ sf compute scale --process-type worker --quantity 0 --name CreditRatingScorer --target-org my-org
 ```
 
-_See code: [src/commands/compute/scale.ts](https://github.com/heroku/plugin-compute/blob/v0.5.1/src/commands/compute/scale.ts)_
+_See code: [src/commands/compute/scale.ts](https://github.com/heroku/plugin-compute/blob/v0.5.3/src/commands/compute/scale.ts)_
 
 ## `sf compute set config [PAIR]`
 
@@ -834,7 +747,7 @@ EXAMPLES
     $ sf compute set config STRIPE_KEY=sk_live_xyz789 LOG_LEVEL=debug --name CreditRatingScorer --target-org my-org
 ```
 
-_See code: [src/commands/compute/set/config.ts](https://github.com/heroku/plugin-compute/blob/v0.5.1/src/commands/compute/set/config.ts)_
+_See code: [src/commands/compute/set/config.ts](https://github.com/heroku/plugin-compute/blob/v0.5.3/src/commands/compute/set/config.ts)_
 
 ## `sf compute source retrieve`
 
@@ -862,7 +775,7 @@ EXAMPLES
     $ sf project retrieve start --metadata ComputeApp:my_app --target-org my-org
 ```
 
-_See code: [src/commands/compute/source/retrieve.ts](https://github.com/heroku/plugin-compute/blob/v0.5.1/src/commands/compute/source/retrieve.ts)_
+_See code: [src/commands/compute/source/retrieve.ts](https://github.com/heroku/plugin-compute/blob/v0.5.3/src/commands/compute/source/retrieve.ts)_
 
 ## `sf compute tail runtime-log`
 
@@ -911,7 +824,7 @@ EXAMPLES
     $ sf compute tail runtime-log --name CreditRatingScorer --num 500 --target-org my-org
 ```
 
-_See code: [src/commands/compute/tail/runtime-log.ts](https://github.com/heroku/plugin-compute/blob/v0.5.1/src/commands/compute/tail/runtime-log.ts)_
+_See code: [src/commands/compute/tail/runtime-log.ts](https://github.com/heroku/plugin-compute/blob/v0.5.3/src/commands/compute/tail/runtime-log.ts)_
 
 ## `sf compute unset config [KEY]`
 
@@ -951,7 +864,7 @@ EXAMPLES
     $ sf compute unset config LOG_LEVEL DEBUG_MODE --name CreditRatingScorer --target-org my-org
 ```
 
-_See code: [src/commands/compute/unset/config.ts](https://github.com/heroku/plugin-compute/blob/v0.5.1/src/commands/compute/unset/config.ts)_
+_See code: [src/commands/compute/unset/config.ts](https://github.com/heroku/plugin-compute/blob/v0.5.3/src/commands/compute/unset/config.ts)_
 
 ## `sf compute update telemetry-drain ID`
 
@@ -1002,5 +915,5 @@ FLAG DESCRIPTIONS
     never printed to the terminal or --json output; header keys are preserved with redacted values.
 ```
 
-_See code: [src/commands/compute/update/telemetry-drain.ts](https://github.com/heroku/plugin-compute/blob/v0.5.1/src/commands/compute/update/telemetry-drain.ts)_
+_See code: [src/commands/compute/update/telemetry-drain.ts](https://github.com/heroku/plugin-compute/blob/v0.5.3/src/commands/compute/update/telemetry-drain.ts)_
 <!-- commandsstop -->

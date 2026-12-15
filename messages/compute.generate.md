@@ -11,13 +11,13 @@ contacted, but this command does fetch the starter source for the chosen
 language from the AppLink reference app on GitHub, so it requires
 outbound network access.
 
-This command is deprecated but still works. When you move to sf template generate
-project --template compute, note that --language no longer defaults to node: the
-replacement's --compute-language flag makes the language an explicit choice.
+This command is deprecated and hidden. Use sf template generate compute instead; when
+that command is available in your sf install, this one runs it for you. Note that the
+replacement's --compute-language flag has no default, so pass it explicitly.
 
 # deprecation.message
 
-This command will be available as sf template generate project --template compute in version 1.0.0 of plugin-compute.
+Use sf template generate compute instead. This command will be removed in a future version of plugin-compute.
 
 # flags.name.summary
 

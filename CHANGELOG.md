@@ -2,6 +2,17 @@
 
 All notable changes to `@heroku/plugin-compute` are documented here.
 
+## [0.6.0](https://github.com/heroku/plugin-compute/compare/plugin-compute-v0.5.3...plugin-compute-v0.6.0) (2026-12-16)
+
+
+### ⚠ BREAKING CHANGES
+
+* remove the retired sf compute deploy command @W-24981492@ ([#122](https://github.com/heroku/plugin-compute/issues/122))
+
+### Code Refactoring
+
+* remove the retired sf compute deploy command @W-24981492@ ([#122](https://github.com/heroku/plugin-compute/issues/122)) ([82922b7](https://github.com/heroku/plugin-compute/commit/82922b727a88616d9f1fa649625de80cb6c5e41a))
+
 ## [0.5.3](https://github.com/heroku/plugin-compute/compare/plugin-compute-v0.5.2...plugin-compute-v0.5.3) (2026-12-10)
 
 
